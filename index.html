@@ -200,12 +200,29 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--li
 .movie{touch-action:pan-y;transition:transform .18s ease,opacity .18s ease}
 .movie.drag{transition:none}
 .actbar{position:sticky;bottom:calc(74px + var(--safe-b));z-index:10;margin:4px -6px 0;padding:14px 6px 8px;background:linear-gradient(180deg,rgba(11,11,18,0),rgba(11,11,18,.94) 24%)}
-.navrow{display:grid;grid-template-columns:48px 1.45fr 1fr;gap:8px}
+.navrow{display:grid;grid-template-columns:52px 1fr;gap:8px}
 .navrow .btn{min-height:58px;padding:0 6px;font-size:16px;border-radius:16px;white-space:nowrap}
 .navrow .back{font-size:26px;padding:0}
 .btn.next{background:#2f2f46;border-color:#4a4a66;font-size:18px;font-weight:750}
-.row2b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.row2b .btn{min-height:44px;font-size:13.5px;padding:0 4px;border-radius:12px;white-space:nowrap}
+.btn.next:not(:disabled){background:linear-gradient(135deg,#3a3a58,#2f2f46)}
+.row2b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.row2b .btn{min-height:50px;font-size:12.5px;padding:0 2px;border-radius:12px;white-space:nowrap;flex-direction:column;gap:1px;line-height:1.1;min-width:0}
+.row2b .btn .e{font-size:17px}
+.row2b .btn.watch{border-color:rgba(255,179,92,.55);color:#ffd7a8;background:rgba(255,140,90,.12)}
+.findrow{display:flex;gap:8px;margin-bottom:10px}
+.findrow .searchbar{margin-bottom:0;flex:1;min-width:0}
+.findrow .searchbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.popbtn{min-height:50px;padding:0 12px;font-size:15px;flex:none;white-space:nowrap}
+.prow{width:100%;text-align:left;align-items:flex-start;color:var(--tx)}
+.prow .rk{flex:none;width:22px;text-align:center;font-weight:800;font-size:15px;color:var(--ac2);align-self:center}
+.prow .th{width:50px;height:75px}
+.prow .px{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px;align-items:center;min-height:22px}
+.prow .svc{padding:2px 7px;font-size:11.5px;border-radius:7px}
+.prow .fit{font-size:11.5px;gap:4px}
+.prow .fit span{padding:2px 7px}
+.fit .fboth{background:rgba(169,139,255,.2);color:#cdb9ff}
+.pseg{margin:8px 0 4px}
+.pseg button{min-height:40px;font-size:14px}
 .pend{border-color:rgba(255,179,92,.45);background:linear-gradient(160deg,#21192a,var(--s1))}
 .pend .lbl{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--ac2)}
 .pend .rb button.on[data-s=like]{background:rgba(61,220,151,.18);border-color:var(--ok);color:#b8f5da}
@@ -693,7 +710,7 @@ function renderPick(){
   const el = $('#scr-pick');
   const modes = [['a', `For ${nm('a')}`, 'ma'], ['b', `For ${nm('b')}`, 'mb'], ['both', 'Both of us', 'mboth']];
   const fs = filterSummary();
-  let h = `<button class="searchbar" id="pSearch" aria-label="Search any movie">🔍 <span>Search any movie…</span></button>`;
+  let h = `<div class="findrow"><button class="searchbar" id="pSearch" aria-label="Search any movie">🔍 <span>Search any movie…</span></button><button class="btn popbtn" id="pPop" title="Most popular movies right now (T)">🔥 Popular</button></div>`;
   h += pendingPicks().map(pendingHTML).join('');
   h += `<div class="seg" role="tablist" aria-label="Who is it for">${modes.map(([k,l,c]) => `<button role="tab" class="${c} ${S.mode===k?'on':''}" data-mode="${k}" aria-selected="${S.mode===k}">${esc(l)}</button>`).join('')}</div>
   <div class="filterbar"><button class="btn small" id="fBtn">⚙︎ Filters${fs.length ? ' · ' + fs.length : ''}</button>
@@ -753,14 +770,14 @@ function movieHTML(c){
   </article>
   <div class="actbar">
    <div class="navrow"><button class="btn back" data-act="back" aria-label="Back" ${deckIdx ? '' : 'disabled'}>‹</button>
-    <button class="btn primary" data-act="watch">🍿 We'll watch this</button>
     <button class="btn next" data-act="next">Next ›</button></div>
-   <div class="row2b"><button class="btn" data-act="seen">👁️ Seen it</button><button class="btn" data-act="no" title="Not interested: never suggest it again">🚫 No thanks</button><button class="btn" data-act="detail">ℹ️ More</button></div>
+   <div class="row2b"><button class="btn watch" data-act="watch" aria-label="We'll watch this" title="We'll watch this (W)"><span class="e">🍿</span>We'll watch</button><button class="btn" data-act="seen"><span class="e">👁️</span>Seen it</button><button class="btn" data-act="no" title="Not interested: never suggest it again"><span class="e">🚫</span>No thanks</button><button class="btn" data-act="detail"><span class="e">ℹ️</span>More</button></div>
   </div>`;
 }
 function bindPick(){
   const el = $('#scr-pick');
   $('#pSearch', el).onclick = openSearch;
+  $('#pPop', el).onclick = () => openPopular();
   $$('[data-mode]', el).forEach(b => b.onclick = () => setMode(b.dataset.mode));
   const fb = $('#fBtn', el); if (fb) fb.onclick = openFilters;
   ['#fClear','#fClear2'].forEach(s => { const b = $(s, el); if (b) b.onclick = () => { S.filters = defaults().filters; save(); buildDeck(); }; });
@@ -929,7 +946,7 @@ function drawSearch(){
   if (!sRes) { box.innerHTML = `<p style="text-align:center"><span class="spinner"></span></p>`; return; }
   if (!sRes.length) { box.innerHTML = `<p class="muted">No movies found.</p>`; return; }
   box.innerHTML = sRes.map(m => `<button class="mrow" data-open="${m.id}" style="width:100%;text-align:left"><div class="th">${img(m.p,'w92',m.ti)}</div><div class="grow"><div class="tt">${esc(m.ti)}</div><div class="sub">${esc(m.y||'')} ${badges(m.id)}</div></div><span class="muted">›</span></button>`).join('');
-  $$('[data-open]', box).forEach(b => b.onclick = () => openDetail(+b.dataset.open, true));
+  $$('[data-open]', box).forEach(b => b.onclick = () => openDetail(+b.dataset.open, 'search'));
 }
 /* score any movie the same way the deck does, using TMDB recommendations as the similarity signal */
 async function scoreMovie(d){
@@ -953,9 +970,10 @@ async function scoreMovie(d){
     : 'Based on the genres each of you likes';
   return out;
 }
-async function openDetail(id, fromSearch){
-  const back = fromSearch ? '<button class="btn small ghost" id="dBack">‹ Results</button>' : '';
-  openSheet(`<div class="grab"></div>${back}<p style="text-align:center;margin:40px 0"><span class="spinner"></span></p>`, sh => { const b = $('#dBack', sh); if (b) b.onclick = openSearch; });
+async function openDetail(id, from){
+  const backFn = from === 'pop' ? () => openPopular(true) : openSearch;
+  const back = from ? `<button class="btn small ghost" id="dBack">‹ ${from === 'pop' ? 'Most popular' : 'Results'}</button>` : '';
+  openSheet(`<div class="grab"></div>${back}<p style="text-align:center;margin:40px 0"><span class="spinner"></span></p>`, sh => { const b = $('#dBack', sh); if (b) b.onclick = backFn; });
   let d, sc;
   try { d = await getDetails(id); sc = await scoreMovie(d); }
   catch(e) { const sh = $('#sheet'); if (sh) sh.innerHTML = `<div class="grab"></div><p class="muted">${esc(errText(e))}</p><div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn" data-close>Close</button></div>`; $$('[data-close]').forEach(b => b.onclick = closeSheet); return; }
@@ -981,7 +999,7 @@ async function openDetail(id, fromSearch){
     <button class="btn" style="width:100%;margin-top:6px" id="dBoth">👍 We both liked it</button>
     <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Close</button></div>`;
   const bind = sh => {
-    const b = $('#dBack', sh); if (b) b.onclick = openSearch;
+    const b = $('#dBack', sh); if (b) b.onclick = backFn;
     $('#dplot', sh).onclick = e => e.target.classList.toggle('open');
     $('#dTonight', sh).onclick = () => chooseTonight(d, svcs, S.mode);
     $$('[data-dp]', sh).forEach(x => x.onclick = () => { const p = x.dataset.dp, cur = S.people[p][d.id] && S.people[p][d.id].s; setStatus(p, d, cur === x.dataset.s ? '' : x.dataset.s); save(); markStale(); redraw(); toast(cur === x.dataset.s ? `Removed from ${nm(p)}'s list` : `Saved to ${nm(p)}'s list`); });
@@ -990,6 +1008,80 @@ async function openDetail(id, fromSearch){
   };
   const redraw = () => { const sh = $('#sheet'), st = sh.scrollTop; sh.innerHTML = draw(); bind(sh); sh.scrollTop = st; };
   redraw();
+}
+
+/* most popular: the top 20 right now, on your services or everywhere */
+const popCache = {}, popInfo = {};
+let popScroll = 0, popTok = 0;
+function openPopular(keep){
+  if (!S.key) { toast(errText(new AppErr('nokey'))); return; }
+  if (!keep) popScroll = 0;
+  const scope = S.popScope === 'all' ? 'all' : 'mine';
+  openSheet(`<div class="grab"></div><h2>🔥 Most popular</h2>
+    <div class="seg pseg" role="tablist" aria-label="Which movies">${[['mine','Your services'],['all','All services']].map(([k,l]) => `<button role="tab" data-pscope="${k}" class="${scope===k?'on':''}" aria-selected="${scope===k}">${l}</button>`).join('')}</div>
+    <p class="small muted" id="pnote" style="margin:6px 0 10px"></p>
+    <div id="pres"></div>
+    <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Close</button></div>`, sh => {
+    $$('[data-pscope]', sh).forEach(b => b.onclick = () => { if (S.popScope === b.dataset.pscope) return; S.popScope = b.dataset.pscope; save(); openPopular(); });
+    sh.onscroll = () => { if ($('#pres', sh)) popScroll = sh.scrollTop; };
+    loadPopular(keep);
+  });
+}
+function popExtra(id){
+  const i = popInfo[id];
+  if (!i) return '<span class="small muted">…</span>';
+  const fit = [i.okA && `<span class="fa">${esc(nm('a'))} ${fitPct(i.s.a)}%</span>`, i.okB && `<span class="fb">${esc(nm('b'))} ${fitPct(i.s.b)}%</span>`, i.okA && i.okB && `<span class="fboth">Both ${fitPct(i.both)}%</span>`].filter(Boolean).join('');
+  return (i.svcs.length ? svcChips(i.svcs) : '<span class="small muted">Not on your services</span>') + (fit ? `<span class="fit">${fit}</span>` : '');
+}
+async function loadPopular(keep){
+  const scope = S.popScope === 'all' ? 'all' : 'mine', t = ++popTok, box = $('#pres'), note = $('#pnote');
+  if (!box) return;
+  const on = SERVICES.filter(x => S.services[x.k]).length;
+  note.textContent = scope === 'mine'
+    ? `The 20 most popular movies right now that stream on your ${on} service${on === 1 ? '' : 's'}.`
+    : 'What everyone is watching this week, on any service. Some are only in theaters or to rent.';
+  const c = popCache[scope];
+  let list = c && now() - c.t < 3*36e5 ? c.list : null;
+  if (!list) {
+    box.innerHTML = '<p style="text-align:center;margin:30px 0"><span class="spinner"></span></p>';
+    try {
+      let r;
+      if (scope === 'mine') {
+        await loadProviders();
+        const pids = enabledProviderIds();
+        if (!pids.length) throw new AppErr('noservices');
+        r = await api('/discover/movie', {watch_region:'US', with_watch_providers:pids.join('|'), with_watch_monetization_types:'flatrate|free|ads', sort_by:'popularity.desc', include_adult:'false', 'vote_count.gte':50});
+      } else r = await api('/trending/movie/week');
+      list = (r.results || []).filter(m => !m.adult).slice(0, 20).map(lite);
+      popCache[scope] = {t:now(), list};
+    } catch(e) {
+      if (t !== popTok || !$('#pres')) return;
+      box.innerHTML = e.code === 'noservices'
+        ? '<p class="muted">No streaming services are turned on. Turn on the ones you have in Settings, or choose All services.</p>'
+        : `<p class="muted">${esc(errText(e))}</p><button class="btn" id="pRetry">Try again</button>`;
+      const rb = $('#pRetry', box); if (rb) rb.onclick = () => { memo.clear(); loadPopular(); };
+      return;
+    }
+  }
+  if (t !== popTok || !$('#pres')) return;
+  if (!list.length) { box.innerHTML = '<p class="muted">No movies found right now. Try again later.</p>'; return; }
+  box.innerHTML = list.map((m, i) => `<button class="mrow prow" data-pop="${m.id}"><span class="rk">${i + 1}</span><div class="th">${img(m.p,'w92',m.ti)}</div><div class="grow"><div class="tt">${esc(m.ti)}</div><div class="sub">${[esc(m.y), m.va ? `<span class="star" style="color:#ffd166">★</span> ${m.va.toFixed(1)}` : ''].filter(Boolean).join(' · ')} ${badges(m.id)}</div><div class="px" id="px${m.id}">${popExtra(m.id)}</div></div></button>`).join('');
+  $$('[data-pop]', box).forEach(b => b.onclick = () => openDetail(+b.dataset.pop, 'pop'));
+  if (keep && popScroll) { const sh = $('#sheet'); sh.scrollTop = popScroll; }
+  /* fill in services and fit, a few at a time */
+  const todo = list.slice();
+  const work = async () => {
+    while (todo.length) {
+      const m = todo.shift();
+      try {
+        const d = await getDetails(m.id), sc = await scoreMovie(d);
+        popInfo[m.id] = {svcs:servicesOf(d), s:sc.s, both:sc.both, okA:sc.profs.a.n >= 2, okB:sc.profs.b.n >= 2};
+      } catch(e) { if (e.code === 'offline' || e.code === 'badkey') { todo.length = 0; } continue; }
+      if (t !== popTok) return;
+      const el = document.getElementById('px' + m.id); if (el) el.innerHTML = popExtra(m.id);
+    }
+  };
+  await Promise.all([work(), work(), work(), work(), work()]);
 }
 
 /* filters sheet */
@@ -1301,10 +1393,11 @@ function openHelp(){
    <li><b>Pick:</b> choose <i>For ${esc(nm('a'))}</i>, <i>For ${esc(nm('b'))}</i> or <i>Both of us</i>. In Both, movies that fit both tastes rank highest. Tap <b>Next</b> or swipe left to keep going, and swipe right to go back.</li>
    <li><b>We'll watch this</b> saves it as tonight's pick and shows which service has it and how to find it on your TV.</li>
    <li>After the movie, rate it on the Pick screen (👍 or 👎 for each of you). It goes into Our movies and improves the next picks.</li>
+   <li><b>🔥 Popular</b> shows the 20 most popular movies right now, on your services or on all of them. Scroll the list and tap one to see how well it fits and where to watch it.</li>
    <li><b>🔍 Search</b> any movie to see where it streams and how well it fits each of you, then add it to a list or choose it for tonight.</li>
    <li><b>Settings:</b> rename the two people, turn services on or off, and share your lists with the other phone.</li></ol>
    <h4>Buttons on a suggestion</h4>
-   <table><tr><td>🍿 We'll watch this</td><td>Tonight's pick: shows where to find it on your TV, then asks you to rate it.</td></tr>
+   <table><tr><td>🍿 We'll watch</td><td>Tonight's pick: shows where to find it on your TV, then asks you to rate it.</td></tr>
    <tr><td>Next ›</td><td>The next suggestion (or swipe left). It won't come back tonight.</td></tr>
    <tr><td>‹</td><td>Go back to the previous one (or swipe right).</td></tr>
    <tr><td>👁️ Seen it</td><td>Saves who has seen it, and whether they liked it.</td></tr>
@@ -1323,6 +1416,7 @@ function openHelp(){
    <tr><td><kbd>R</kbd></td><td>Shuffle</td></tr>
    <tr><td><kbd>U</kbd></td><td>Undo the last action</td></tr>
    <tr><td><kbd>/</kbd></td><td>Search any movie</td></tr>
+   <tr><td><kbd>T</kbd></td><td>Most popular (top 20)</td></tr>
    <tr><td><kbd>P</kbd> <kbd>L</kbd> <kbd>,</kbd></td><td>Pick / Our movies / Settings</td></tr>
    <tr><td><kbd>?</kbd></td><td>This help</td></tr>
    <tr><td><kbd>Esc</kbd></td><td>Close a panel</td></tr></table>
@@ -1349,6 +1443,7 @@ document.addEventListener('keydown', e => {
   if (k === 'l') return setTab('lists');
   if (k === ',') return setTab('settings');
   if (k === '/') { e.preventDefault(); openSearch(); return; }
+  if (k === 't') { e.preventDefault(); openPopular(); return; }
   if (S.tab !== 'pick') return;
   if (k === '1') return setMode('a');
   if (k === '2') return setMode('b');
