@@ -25,7 +25,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);overflow-x:hidden}
-body{margin:0;background:var(--bg);color:var(--tx);overflow-x:hidden;min-height:100vh;
+body{margin:0;background:var(--bg);color:var(--tx);overflow-x:clip;min-height:100vh;
   font:16px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   -webkit-text-size-adjust:100%;padding-bottom:calc(74px + var(--safe-b))}
 button,input,select{font:inherit;color:inherit}
@@ -90,7 +90,7 @@ input:focus{border-color:var(--ac)}
 .hsec{font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin:22px 4px 8px}
 
 /* pick screen */
-.filterbar{display:flex;gap:8px;align-items:center;margin:12px 0 4px;flex-wrap:wrap}
+.filterbar{display:flex;gap:8px;align-items:center;margin:12px 0 2px;flex-wrap:wrap}
 .filterbar .sum{flex:1;min-width:0;font-size:13.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .movie{position:relative;overflow:hidden;border-radius:22px;background:var(--s1);border:1px solid var(--line);margin-top:12px;isolation:isolate}
 .movie .blur{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(36px) saturate(1.3);opacity:.32;z-index:-1}
@@ -112,6 +112,7 @@ input:focus{border-color:var(--ac)}
 .mbody{padding:0 14px 14px}
 .plot{margin:0 0 10px;color:#dcdce8;font-size:15px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 .plot.open{-webkit-line-clamp:unset}
+@media(max-width:699px){.movie .plot{-webkit-line-clamp:3}.movie .plot.open{-webkit-line-clamp:unset}}
 .streams{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .svc{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:9px;font-size:13px;font-weight:750;background:var(--c);color:var(--f,#fff)}
 .actions{display:grid;gap:8px;margin-top:12px}
@@ -194,6 +195,30 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--li
 .spinner{width:22px;height:22px;border-radius:50%;border:3px solid var(--s3);border-top-color:var(--ac);animation:spin .8s linear infinite;display:inline-block;vertical-align:middle}
 @keyframes spin{to{transform:rotate(360deg)}}
 .svclink{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border-radius:14px;background:var(--s2);border:1px solid var(--line);text-decoration:none;color:var(--tx);font-weight:650;margin-bottom:8px}
+.searchbar{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--s1);padding:0 14px;color:var(--dim);font-size:16px;margin-bottom:10px;text-align:left}
+.searchbar:active{transform:scale(.99)}
+.movie{touch-action:pan-y;transition:transform .18s ease,opacity .18s ease}
+.movie.drag{transition:none}
+.actbar{position:sticky;bottom:calc(74px + var(--safe-b));z-index:10;margin:4px -6px 0;padding:14px 6px 8px;background:linear-gradient(180deg,rgba(11,11,18,0),rgba(11,11,18,.94) 24%)}
+.navrow{display:grid;grid-template-columns:48px 1.45fr 1fr;gap:8px}
+.navrow .btn{min-height:58px;padding:0 6px;font-size:16px;border-radius:16px;white-space:nowrap}
+.navrow .back{font-size:26px;padding:0}
+.btn.next{background:#2f2f46;border-color:#4a4a66;font-size:18px;font-weight:750}
+.row2b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.row2b .btn{min-height:44px;font-size:13.5px;padding:0 4px;border-radius:12px;white-space:nowrap}
+.pend{border-color:rgba(255,179,92,.45);background:linear-gradient(160deg,#21192a,var(--s1))}
+.pend .lbl{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--ac2)}
+.pend .rb button.on[data-s=like]{background:rgba(61,220,151,.18);border-color:var(--ok);color:#b8f5da}
+.pend .rb button.on[data-s=dislike]{background:rgba(255,107,107,.18);border-color:var(--bad);color:#ffc4c4}
+.fitgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.fitbox{background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:12.5px;color:var(--mu);overflow:hidden}
+.fitbox b{display:block;font-size:22px;color:var(--tx)}
+.fitbox.fa b{color:#9dccff}.fitbox.fb b{color:#ffb0d2}.fitbox.fboth b{color:#cdb9ff}
+.tvstep{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:center}
+.bigtitle{font-size:22px;font-weight:800;text-align:center;padding:14px;border-radius:14px;background:#1f1a2e;border:1px dashed var(--both);margin:6px 0 10px;overflow-wrap:anywhere}
+.phonelinks{display:flex;flex-wrap:wrap;gap:6px}
+.dtop{display:flex;gap:14px}
+.dtop .poster{width:34%;max-width:160px}
 @media(min-width:700px){
   .poster{width:230px}
   .minfo h2{font-size:28px}
@@ -210,6 +235,7 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--li
   <div class="hrow">
     <div class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 1.5l11 6.5-11 6.5z" fill="#fff"/></svg></div>
     <h1>Movie Night</h1>
+    <button class="iconbtn" id="searchBtn" aria-label="Search any movie" title="Search (/)">🔍</button>
     <button class="iconbtn" id="helpBtn" aria-label="Help" title="Help (?)">?</button>
   </div>
   <div id="banner" class="hidden" role="status"></div>
@@ -485,6 +511,7 @@ async function buildDeck(){
     const gset = activeGenres(), dr = decRange(S.filters.dec), maxRt = +S.filters.rt || 0;
     const excl = new Set();
     persons.forEach(p => Object.keys(S.people[p]).forEach(id => excl.add(+id)));
+    pendingIds().forEach(id => excl.add(id));
     for (const [id, until] of Object.entries(S.skipped)) { if (until > now()) excl.add(+id); else delete S.skipped[id]; }
     const cand = new Map();
     const add = m => {
@@ -632,30 +659,46 @@ function filterSummary(){
   if (f.dec) parts.push(DECADES.find(d => d[0] === f.dec)[1]);
   return parts;
 }
-function rateLater(){
-  const cut = now() - 60*60*1000;
-  for (const h of S.history.slice().reverse()) {
-    if (h.done || h.t > cut || h.t < now() - 14*864e5) continue;
-    const who = personsOf(h.mode).filter(p => { const e = S.people[p][h.id]; return !e || e.s === 'seen'; });
-    if (who.length) return {h, who};
-  }
-  return null;
+/* picks waiting to be rated (newest first) */
+function pendingPicks(){
+  return S.history.filter(h => !h.done).sort((x,y) => y.t - x.t).slice(0, 3);
 }
+function pendingIds(){ return new Set(S.history.filter(h => !h.done).map(h => h.id)); }
+function pendingHTML(h){
+  h.r = h.r || {};
+  const need = personsOf(h.mode), order = need.concat(P.filter(p => !need.includes(p)));
+  const fresh = now() - h.t < 10*3600e3;
+  const svcs = (h.svcs||[]).filter(k => SVC[k]);
+  return `<div class="card-s pend" data-pend="${h.id}">
+    <div class="ratecard">${img(h.p,'w92',h.ti)}<div class="grow"><div class="lbl">${fresh ? "🍿 Tonight's pick" : '⭐ Rate what you watched'}</div>
+      <b>${fresh ? esc(h.ti) : 'How was ' + esc(h.ti) + '?'}</b>
+      ${svcs.length ? `<div class="streams" style="margin-top:6px">${svcs.map(k => `<span class="svc" style="--c:${SVC[k].c};--f:${SVC[k].f||'#fff'}">${esc(SVC[k].n)}</span>`).join('')}</div>` : ''}</div></div>
+    <p class="small muted" style="margin:10px 0 2px">${fresh ? 'After the movie, tap how each of you liked it. It goes into Our movies and improves the next picks.' : 'Your ratings go into Our movies and improve the next picks.'}</p>
+    ${order.map(p => `<div class="whorow"><b>${esc(nm(p))}</b><div class="rb" style="margin:0">
+      <button data-pr="${p}" data-s="like" class="${h.r[p]==='like'?'on':''}">👍 Liked it</button><button data-pr="${p}" data-s="dislike" class="${h.r[p]==='dislike'?'on':''}">👎 Didn't</button>
+      ${need.includes(p) ? '' : '<span class="small muted" style="align-self:center">if watched</span>'}</div></div>`).join('')}
+    <div class="row wrap" style="margin-top:8px"><button class="btn small" data-pwhere>📺 Where to watch</button><button class="btn small ghost" data-pskip>We didn't watch it</button></div></div>`;
+}
+function ratePending(id, p, s){
+  const h = S.history.find(x => x.id === id && !x.done); if (!h) return;
+  h.r = h.r || {};
+  if (h.r[p] === s) { delete h.r[p]; setStatus(p, h, 'seen'); }
+  else { h.r[p] = s; setStatus(p, h, s); }
+  const need = personsOf(h.mode);
+  if (need.every(q => h.r[q])) { h.done = 1; toast(`${h.ti} is saved in Our movies. Thanks!`); }
+  save(); markStale(); renderPick();
+}
+
 function renderPick(){
   const el = $('#scr-pick');
   const modes = [['a', `For ${nm('a')}`, 'ma'], ['b', `For ${nm('b')}`, 'mb'], ['both', 'Both of us', 'mboth']];
   const fs = filterSummary();
-  let h = `<div class="seg" role="tablist" aria-label="Who is it for">${modes.map(([k,l,c]) => `<button role="tab" class="${c} ${S.mode===k?'on':''}" data-mode="${k}" aria-selected="${S.mode===k}">${esc(l)}</button>`).join('')}</div>
+  let h = `<button class="searchbar" id="pSearch" aria-label="Search any movie">🔍 <span>Search any movie…</span></button>`;
+  h += pendingPicks().map(pendingHTML).join('');
+  h += `<div class="seg" role="tablist" aria-label="Who is it for">${modes.map(([k,l,c]) => `<button role="tab" class="${c} ${S.mode===k?'on':''}" data-mode="${k}" aria-selected="${S.mode===k}">${esc(l)}</button>`).join('')}</div>
   <div class="filterbar"><button class="btn small" id="fBtn">⚙︎ Filters${fs.length ? ' · ' + fs.length : ''}</button>
     <span class="sum">${fs.length ? esc(fs.join(' · ')) : 'Any mood, length and year'}</span>
     ${fs.length ? '<button class="btn small ghost" id="fClear">Clear</button>' : ''}</div>`;
-  const rl = rateLater();
-  if (rl) {
-    h += `<div class="card-s"><div class="ratecard">${img(rl.h.p,'w92',rl.h.ti)}<div class="grow"><b>How was ${esc(rl.h.ti)}?</b>
-      <div class="small muted">Rating it makes the next picks better.</div></div><button class="iconbtn" data-rl-close aria-label="Dismiss">✕</button></div>
-      ${rl.who.map(p => `<div class="whorow"><b>${esc(nm(p))}</b><div class="rb" style="margin:0">
-        <button data-rl="${p}" data-s="like">👍 Liked it</button><button data-rl="${p}" data-s="dislike">👎 Didn't</button></div></div>`).join('')}</div>`;
-  }
   if (!S.key) h += welcomeHTML();
   else if (deckLoading && deck.length <= deckIdx) h += `<div class="skel" aria-label="Finding movies"></div><p class="muted small" style="text-align:center"><span class="spinner"></span> Finding movies on your services…</p>`;
   else if (deckErr) h += errorHTML(deckErr);
@@ -681,54 +724,85 @@ function errorHTML(e){
 }
 function emptyHTML(){
   const persons = personsOf(S.mode), few = persons.filter(p => entries(p,'like').length < 3);
-  const fs = filterSummary().length;
-  return `<div class="card-s empty"><div class="big">🎬</div><h3>${fs ? 'Nothing matches these filters' : "That's everything we found"}</h3>
-   <p class="muted">${fs ? 'Try a different mood, a longer runtime or another decade.' : 'Add more movies you liked, turn on more services, or shuffle for a fresh batch.'}</p>
+  const fs = filterSummary().length, skipped = Object.values(S.skipped).filter(t => t > now()).length;
+  return `<div class="card-s empty"><div class="big">🎬</div><h3>${fs ? 'Nothing more matches these filters' : "That's every suggestion for now"}</h3>
+   <p class="muted">${fs ? 'Try a different mood, a longer runtime or another decade.' : 'Start over to see the ones you passed, add more movies you liked, or turn on more services.'}</p>
    ${few.length ? `<p class="small muted">Tip: ${esc(few.map(nm).join(' and '))} ${few.length>1?'have':'has'} fewer than 3 liked movies. Add some in "Our movies".</p>` : ''}
-   <div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:10px">${fs ? '<button class="btn" id="fClear2">Clear filters</button>' : ''}<button class="btn primary" id="retry">🔀 Shuffle again</button></div></div>`;
+   <div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:10px">${fs ? '<button class="btn" id="fClear2">Clear filters</button>' : ''}
+   ${deckIdx > 0 ? '<button class="btn" data-act="back">‹ Back</button>' : ''}
+   <button class="btn primary" id="${skipped ? 'restart' : 'retry'}">↺ Start over</button></div></div>`;
 }
+const metaHTML = d => [d.y, fmtRt(d.rt), d.cert ? `<span class="cert">${esc(d.cert)}</span>` : '', d.va ? `<span class="star">★</span> ${d.va.toFixed(1)}<span class="muted small"> (${d.vc>=1000 ? (d.vc/1000).toFixed(1)+'k' : d.vc})</span>` : ''].filter(Boolean).join(' · ');
+const svcChips = svcs => svcs.map(k => `<span class="svc" style="--c:${SVC[k].c};--f:${SVC[k].f||'#fff'}">${esc(SVC[k].n)}</span>`).join('');
 function movieHTML(c){
   const d = c.d, mode = deckCtx.mode;
-  const meta = [d.y, fmtRt(d.rt), d.cert ? `<span class="cert">${esc(d.cert)}</span>` : '', d.va ? `<span class="star">★</span> ${d.va.toFixed(1)}<span class="muted small"> (${d.vc>=1000 ? (d.vc/1000).toFixed(1)+'k' : d.vc})</span>` : ''].filter(Boolean).join(' · ');
   const fit = mode === 'both'
     ? P.filter(p => deckCtx.profs[p].n >= 2).map(p => `<span class="f${p}">${esc(nm(p))} ${fitPct(c.s[p])}% fit</span>`).join('')
     : deckCtx.profs[mode].n >= 2 ? `<span class="f${mode}">${fitPct(c.s[mode])}% fit</span>` : '';
-  const left = deck.length - deckIdx;
-  return `<article class="movie" aria-label="${esc(d.ti)}">
+  return `<div class="deckpos" style="margin-top:4px"><span>Suggestion ${deckIdx + 1} of ${deck.length}${queue.length ? '+' : ''} · swipe for more</span><button class="btn small ghost" id="retry">🔀 Shuffle</button></div>
+  <article class="movie" id="card" style="margin-top:6px" aria-label="${esc(d.ti)}">
    ${d.p ? `<div class="blur" style="background-image:url('${IMG}w185${esc(d.p)}')"></div>` : ''}
    <div class="mtop"><div class="poster">${img(d.p,'w342',d.ti)}</div>
-    <div class="minfo"><h2>${esc(d.ti)}</h2><div class="meta">${meta}</div>
+    <div class="minfo"><h2>${esc(d.ti)}</h2><div class="meta">${metaHTML(d)}</div>
      <div class="chips" style="gap:5px">${d.g.map(g => GENRES[g] ? `<span class="tag">${GENRES[g]}</span>` : '').join('')}</div>
      <div class="why">✨ ${esc(reasonFor(c))}</div>
      ${fit ? `<div class="fit">${fit}</div>` : ''}
     </div></div>
    <div class="mbody"><p class="plot" id="plot" title="Tap to read more">${esc(d.ov || 'No plot summary available.')}</p>
-    <div class="streams"><span class="small muted">Streaming on</span>${c.svcs.map(k => `<span class="svc" style="--c:${SVC[k].c};--f:${SVC[k].f||'#fff'}">${esc(SVC[k].n)}</span>`).join('')}</div></div>
+    <div class="streams"><span class="small muted">Streaming on</span>${svcChips(c.svcs)}</div></div>
   </article>
-  <div class="actions">
-   <button class="btn primary big" data-act="watch">▶&nbsp; Watch this</button>
-   <div class="row3"><button class="btn" data-act="skip"><span class="e">⏭️</span>Not tonight</button><button class="btn" data-act="seen"><span class="e">👁️</span>Seen it</button><button class="btn" data-act="no"><span class="e">🚫</span>Not interested</button></div>
-  </div>
-  <div class="deckpos"><span>${left}${queue.length ? '+' : ''} suggestion${left===1&&!queue.length?'':'s'} left</span><button class="btn small ghost" id="retry">🔀 Shuffle</button></div>`;
+  <div class="actbar">
+   <div class="navrow"><button class="btn back" data-act="back" aria-label="Back" ${deckIdx ? '' : 'disabled'}>‹</button>
+    <button class="btn primary" data-act="watch">🍿 We'll watch this</button>
+    <button class="btn next" data-act="next">Next ›</button></div>
+   <div class="row2b"><button class="btn" data-act="seen">👁️ Seen it</button><button class="btn" data-act="no" title="Not interested: never suggest it again">🚫 No thanks</button><button class="btn" data-act="detail">ℹ️ More</button></div>
+  </div>`;
 }
 function bindPick(){
   const el = $('#scr-pick');
+  $('#pSearch', el).onclick = openSearch;
   $$('[data-mode]', el).forEach(b => b.onclick = () => setMode(b.dataset.mode));
   const fb = $('#fBtn', el); if (fb) fb.onclick = openFilters;
   ['#fClear','#fClear2'].forEach(s => { const b = $(s, el); if (b) b.onclick = () => { S.filters = defaults().filters; save(); buildDeck(); }; });
   const r = $('#retry', el); if (r) r.onclick = () => { memo.clear(); buildDeck(); };
+  const rs = $('#restart', el); if (rs) rs.onclick = () => { S.skipped = {}; save(); buildDeck(); };
   $$('[data-goto]', el).forEach(b => b.onclick = () => setTab(b.dataset.goto));
   $$('[data-act]', el).forEach(b => b.onclick = () => act(b.dataset.act));
   const pl = $('#plot', el); if (pl) pl.onclick = () => pl.classList.toggle('open');
   const ws = $('#wSave', el); if (ws) ws.onclick = async () => { await saveKey($('#wKey').value); };
   const wk = $('#wKey', el); if (wk) wk.onkeydown = e => { if (e.key === 'Enter') ws.click(); };
-  $$('[data-rl]', el).forEach(b => b.onclick = () => {
-    const rl = rateLater(); if (!rl) return;
-    setStatus(b.dataset.rl, rl.h, b.dataset.s);
-    if (!rateLater() || rateLater().h !== rl.h) rl.h.done = 1;
-    save(); renderPick(); toast('Thanks! That helps the next pick.');
+  $$('[data-pend]', el).forEach(card => {
+    const id = +card.dataset.pend, h = S.history.find(x => x.id === id && !x.done);
+    $$('[data-pr]', card).forEach(b => b.onclick = () => ratePending(id, b.dataset.pr, b.dataset.s));
+    $('[data-pwhere]', card).onclick = () => h && showWhere(h);
+    $('[data-pskip]', card).onclick = () => {
+      if (!h) return;
+      const sn = snapshot();
+      S.history = S.history.filter(x => x !== h); save(); markStale(); renderPick();
+      toast(`Removed ${h.ti} from tonight`, () => restore(sn));
+    };
   });
-  const rc = $('[data-rl-close]', el); if (rc) rc.onclick = () => { const rl = rateLater(); if (rl) { rl.h.done = 1; save(); renderPick(); } };
+  const card = $('#card', el); if (card) swipe(card);
+}
+/* swipe the card: left = next, right = back */
+function swipe(card){
+  let x0 = 0, y0 = 0, dx = 0, on = false, horiz = null;
+  card.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; on = true; horiz = null; x0 = e.clientX; y0 = e.clientY; dx = 0; });
+  card.addEventListener('pointermove', e => {
+    if (!on) return;
+    dx = e.clientX - x0; const dy = e.clientY - y0;
+    if (horiz === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) { horiz = Math.abs(dx) > Math.abs(dy); if (horiz) { card.classList.add('drag'); try { card.setPointerCapture(e.pointerId); } catch(_) {} } }
+    if (horiz) card.style.transform = `translateX(${dx}px) rotate(${dx/40}deg)`;
+  });
+  const end = () => {
+    if (!on) return; on = false; card.classList.remove('drag');
+    if (horiz && dx < -70) { card.style.transform = 'translateX(-110%)'; card.style.opacity = '0'; setTimeout(() => act('next'), 120); }
+    else if (horiz && dx > 70 && deckIdx > 0) { card.style.transform = 'translateX(110%)'; card.style.opacity = '0'; setTimeout(() => act('back'), 120); }
+    else card.style.transform = '';
+  };
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+  card.addEventListener('click', e => { if (horiz) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 function setMode(m){ if (S.mode === m) return; S.mode = m; save(); buildDeck(); }
 async function saveKey(v){
@@ -747,24 +821,28 @@ function snapshot(){ return {s:JSON.stringify({people:S.people, skipped:S.skippe
 function restore(sn){ const o = JSON.parse(sn.s); S.people = o.people; S.skipped = o.skipped; S.history = o.history; deck = sn.deck; deckIdx = sn.idx; save(); if (S.tab==='pick') renderPick(); else if (S.tab==='lists') renderLists(); }
 function removeCurrent(){ deck.splice(deckIdx, 1); if (deckIdx > deck.length) deckIdx = deck.length; }
 function act(a){
+  if (a === 'back') {
+    if (deckIdx <= 0) return;
+    deckIdx--; const b = deck[deckIdx]; if (b) delete S.skipped[b.d.id];
+    save(); renderPick(); return;
+  }
   const c = deck[deckIdx]; if (!c) return;
   const persons = personsOf(deckCtx.mode), m = c.d;
-  if (a === 'skip') {
-    const sn = snapshot();
-    S.skipped[m.id] = now() + 18*3600e3; removeCurrent(); save(); renderPick();
-    toast(`Skipped ${m.ti} for tonight`, () => restore(sn));
+  if (a === 'next') {
+    S.skipped[m.id] = now() + 18*3600e3; deckIdx++; save(); renderPick();
   } else if (a === 'no') {
     const sn = snapshot();
     persons.forEach(p => setStatus(p, m, 'no')); removeCurrent(); save(); renderPick();
     toast(`Won't suggest ${m.ti} again`, () => restore(sn));
   } else if (a === 'seen') openSeen(c);
-  else if (a === 'watch') openWatch(c);
+  else if (a === 'watch') chooseTonight(m, c.svcs, deckCtx.mode);
+  else if (a === 'detail') openDetail(m.id);
 }
 function openSeen(c){
   const m = c.d, persons = personsOf(deckCtx.mode);
   if (persons.length === 1) {
     const p = persons[0];
-    openSheet(`<div class="grab"></div><h2>${esc(m.ti)}</h2><p class="muted">Did ${p ? 'you' : ''} like it?</p>
+    openSheet(`<div class="grab"></div><h2>${esc(m.ti)}</h2><p class="muted">${esc(nm(p))}, did you like it?</p>
       <div class="row3" style="margin-top:14px"><button class="btn" data-s="like"><span class="e">👍</span>Liked it</button><button class="btn" data-s="dislike"><span class="e">👎</span>Didn't</button><button class="btn" data-s="seen"><span class="e">😐</span>Just seen</button></div>
       <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Cancel</button></div>`, sh => {
       $$('[data-s]', sh).forEach(b => b.onclick = () => { const sn = snapshot(); setStatus(p, m, b.dataset.s); removeCurrent(); save(); closeSheet(); renderPick(); toast(`Saved ${m.ti} to ${nm(p)}'s list`, () => restore(sn)); });
@@ -787,22 +865,131 @@ function openSeen(c){
     };
   });
 }
-function openWatch(c){
-  const m = c.d, persons = personsOf(deckCtx.mode);
+
+/* tonight's pick: save it, then show where to find it on the TV */
+function chooseTonight(m, svcs, mode){
   const sn = snapshot();
-  persons.forEach(p => { const e = S.people[p][m.id]; if (!e) setStatus(p, m, 'seen'); });
-  S.history.push({id:m.id, ti:m.ti, y:m.y, p:m.p, g:m.g, t:now(), mode:deckCtx.mode});
+  S.history = S.history.filter(h => !(h.id === m.id && !h.done));
+  const h = {id:m.id, ti:m.ti, y:m.y, p:m.p, g:m.g, rt:m.rt||0, t:now(), mode, svcs:svcs.slice(), link:m.link||'', r:{}};
+  S.history.push(h);
   if (S.history.length > 100) S.history = S.history.slice(-100);
-  removeCurrent(); save();
-  const q = encodeURIComponent(m.ti);
-  openSheet(`<div class="grab"></div><div class="ratecard" style="margin-bottom:14px">${img(m.p,'w92',m.ti)}<div><div class="small muted">Tonight's movie</div><h2>${esc(m.ti)}</h2><div class="small muted">${[m.y, fmtRt(m.rt)].filter(Boolean).join(' · ')}</div></div></div>
-    <h4>Open in</h4>
-    ${c.svcs.map(k => { const s = SVC[k]; return `<a class="svclink" href="${s.url}${s.home ? '' : q}" target="_blank" rel="noopener"><span class="dot" style="--c:${s.c};--f:${s.f||'#fff'}">${esc(s.ab)}</span><span class="grow">${esc(s.n)}</span><span class="muted">${s.home ? 'Open ›' : 'Search ›'}</span></a>`; }).join('')}
-    ${m.link ? `<a class="svclink" href="${esc(m.link)}" target="_blank" rel="noopener"><span class="dot" style="--c:#01b4e4">i</span><span class="grow">All ways to watch (TMDB)</span><span class="muted">›</span></a>` : ''}
-    <p class="small muted">Enjoy! It's marked as seen, and later the app will ask how you liked it.</p>
-    <div class="sheetfoot"><button class="btn" id="wUndo">Undo</button><button class="btn primary" data-close>Done</button></div>`, sh => {
-    $('#wUndo', sh).onclick = () => { closeSheet(); restore(sn); };
-  }, () => renderPick());
+  const i = deck.findIndex(c => c.d.id === m.id);
+  if (i >= 0) { deck.splice(i, 1); if (deckIdx > i || deckIdx > deck.length) deckIdx = Math.max(0, Math.min(deckIdx - (deckIdx > i ? 1 : 0), deck.length)); }
+  save();
+  showWhere(h, () => { closeSheet(); restore(sn); });
+}
+function showWhere(h, undo){
+  const svcs = (h.svcs||[]).filter(k => SVC[k]), q = encodeURIComponent(h.ti);
+  const tv = svcs.length
+    ? svcs.map(k => { const s = SVC[k]; return `<div class="tvstep"><span class="dot" style="--c:${s.c};--f:${s.f||'#fff'}">${esc(s.ab)}</span><div class="grow">On your TV, open <b>${esc(s.n)}</b>, go to <b>Search</b> and type the title.</div></div>`; }).join('')
+    : `<div class="tvstep"><span class="dot" style="--c:#555">?</span><div class="grow">It isn't streaming on your services right now. It may be available to rent or buy.</div></div>`;
+  openSheet(`<div class="grab"></div><div class="ratecard" style="margin-bottom:6px">${img(h.p,'w92',h.ti)}<div><div class="small muted">🍿 Tonight's movie</div><h2>${esc(h.ti)}</h2><div class="small muted">${[h.y, fmtRt(h.rt)].filter(Boolean).join(' · ')}</div></div></div>
+    <h4>Find it on your TV</h4>
+    <div class="bigtitle">${esc(h.ti)}</div>
+    ${tv}
+    <p class="small muted">Tip: hold your remote's mic button and say “${esc(h.ti)}”.</p>
+    <h4>Or watch on this device</h4>
+    <div class="phonelinks">${svcs.map(k => { const s = SVC[k]; return `<a class="btn small" href="${s.url}${s.home ? '' : q}" target="_blank" rel="noopener">${esc(s.n)} ›</a>`; }).join('')}
+    ${h.link ? `<a class="btn small" href="${esc(h.link)}" target="_blank" rel="noopener">All ways to watch ›</a>` : ''}</div>
+    <p class="small muted" style="margin-top:14px">After the movie, rate it on the Pick screen. It's waiting there and goes into Our movies.</p>
+    <div class="sheetfoot" ${undo ? '' : 'style="grid-template-columns:1fr"'}>${undo ? '<button class="btn" id="wUndo">Undo</button>' : ''}<button class="btn primary" data-close>Done</button></div>`, sh => {
+    if (undo) $('#wUndo', sh).onclick = undo;
+  }, () => { if (S.tab === 'pick') { renderPick(); scrollTo(0,0); } });
+}
+
+/* search any movie from the Pick screen */
+let sq = '', sRes = null, sErr = null, sT = 0, sTok = 0;
+function openSearch(){
+  if (!S.key) { toast(errText(new AppErr('nokey'))); return; }
+  openSheet(`<div class="grab"></div><h2>Search any movie</h2>
+    <input type="search" id="sq" placeholder="Movie title…" value="${esc(sq)}" autocomplete="off" enterkeyhint="search" aria-label="Movie title">
+    <div id="sres" style="margin-top:12px"></div>`, sh => {
+    const i = $('#sq', sh);
+    i.oninput = () => { sq = i.value; clearTimeout(sT); sT = setTimeout(doSearch, 300); };
+    i.onkeydown = e => { if (e.key === 'Enter') { clearTimeout(sT); doSearch(); i.blur(); } };
+    setTimeout(() => i.focus(), 60);
+    drawSearch();
+  });
+}
+async function doSearch(){
+  const q = sq.trim(), t = ++sTok; sErr = null; sRes = null;
+  if (!q) { drawSearch(); return; }
+  drawSearch();
+  try { const r = await api('/search/movie', {query:q, include_adult:'false'}); if (t !== sTok) return; sRes = (r.results||[]).slice(0, 20).map(lite); }
+  catch(e) { if (t !== sTok) return; sErr = e; }
+  drawSearch();
+}
+function badges(id){
+  return P.map(p => { const e = S.people[p][id]; return e ? `<span class="tag">${esc(nm(p))} ${({like:'👍', dislike:'👎', seen:'👁️', no:'🚫'})[e.s]}</span>` : ''; }).join(' ');
+}
+function drawSearch(){
+  const box = $('#sres'); if (!box) return;
+  if (!sq.trim()) { box.innerHTML = `<p class="small muted">Look up any movie to see where it streams and how well it fits each of you.</p>`; return; }
+  if (sErr) { box.innerHTML = `<p class="muted">${esc(errText(sErr))}</p>`; return; }
+  if (!sRes) { box.innerHTML = `<p style="text-align:center"><span class="spinner"></span></p>`; return; }
+  if (!sRes.length) { box.innerHTML = `<p class="muted">No movies found.</p>`; return; }
+  box.innerHTML = sRes.map(m => `<button class="mrow" data-open="${m.id}" style="width:100%;text-align:left"><div class="th">${img(m.p,'w92',m.ti)}</div><div class="grow"><div class="tt">${esc(m.ti)}</div><div class="sub">${esc(m.y||'')} ${badges(m.id)}</div></div><span class="muted">›</span></button>`).join('');
+  $$('[data-open]', box).forEach(b => b.onclick = () => openDetail(+b.dataset.open, true));
+}
+/* score any movie the same way the deck does, using TMDB recommendations as the similarity signal */
+async function scoreMovie(d){
+  let recs = [];
+  try { recs = ((await api(`/movie/${d.id}/recommendations`)).results || []).map((m,i) => ({id:m.id, w:1 - i/25})); } catch(e) {}
+  const profs = {a:profile('a'), b:profile('b')};
+  const q = (d.va - 6.8)*.18 + Math.min(Math.log10((d.vc||0) + 1)/4, 1)*.25;
+  const out = {s:{}, sim:{a:[], b:[]}, profs};
+  for (const p of P) {
+    let rs = 0, bad = 0;
+    for (const r of recs) { const e = S.people[p][r.id]; if (!e) continue; if (e.s === 'like') { rs += r.w; out.sim[p].push({ti:e.ti, w:r.w, id:r.id}); } else if (e.s === 'dislike') bad += .5*r.w; }
+    out.s[p] = 1.3*Math.min(rs, 2.5) + aff(profs[p], d.g) + q - 1.2*bad;
+    out.sim[p].sort((x,y) => y.w - x.w);
+  }
+  out.both = Math.min(Math.max(out.s.a, out.s.b), .7*Math.min(out.s.a, out.s.b) + .3*Math.max(out.s.a, out.s.b) + (out.sim.a.length && out.sim.b.length ? .6 : 0));
+  const both = out.sim.a.find(x => out.sim.b.some(y => y.id === x.id));
+  out.why = both ? `Similar to ${both.ti}, which you both liked`
+    : out.sim.a.length && out.sim.b.length ? `Similar to ${out.sim.a[0].ti} (${subj('a')} liked it) and ${out.sim.b[0].ti} (${subj('b')} liked it)`
+    : out.sim.a.length ? `Similar to ${out.sim.a[0].ti}, which ${subj('a')} liked`
+    : out.sim.b.length ? `Similar to ${out.sim.b[0].ti}, which ${subj('b')} liked`
+    : 'Based on the genres each of you likes';
+  return out;
+}
+async function openDetail(id, fromSearch){
+  const back = fromSearch ? '<button class="btn small ghost" id="dBack">‹ Results</button>' : '';
+  openSheet(`<div class="grab"></div>${back}<p style="text-align:center;margin:40px 0"><span class="spinner"></span></p>`, sh => { const b = $('#dBack', sh); if (b) b.onclick = openSearch; });
+  let d, sc;
+  try { d = await getDetails(id); sc = await scoreMovie(d); }
+  catch(e) { const sh = $('#sheet'); if (sh) sh.innerHTML = `<div class="grab"></div><p class="muted">${esc(errText(e))}</p><div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn" data-close>Close</button></div>`; $$('[data-close]').forEach(b => b.onclick = closeSheet); return; }
+  if ($('#overlay').classList.contains('hidden')) return;
+  const svcs = servicesOf(d);
+  const others = [...new Set((d.provs||[]).map(([pid,name]) => { const k = (PROV && PROV[pid]) || svcFor(name); return k && S.services[k] ? null : name; }).filter(Boolean))];
+  const box = (cls, label, s, ok) => `<div class="fitbox ${cls}"><b>${ok ? fitPct(s) + '%' : '–'}</b>${esc(label)}</div>`;
+  const okA = sc.profs.a.n >= 2, okB = sc.profs.b.n >= 2;
+  const draw = () => `<div class="grab"></div>${back}
+    <div class="dtop" style="margin-top:6px"><div class="poster">${img(d.p,'w342',d.ti)}</div><div class="minfo"><h2>${esc(d.ti)}</h2><div class="meta">${metaHTML(d)}</div>
+      <div class="chips" style="gap:5px">${d.g.map(g => GENRES[g] ? `<span class="tag">${GENRES[g]}</span>` : '').join('')}</div></div></div>
+    <h4>How well it fits</h4>
+    <div class="fitgrid">${box('fa', nm('a'), sc.s.a, okA)}${box('fb', nm('b'), sc.s.b, okB)}${box('fboth', 'Both', sc.both, okA && okB)}</div>
+    <div class="why">✨ ${esc(sc.why)}</div>
+    ${!okA || !okB ? `<p class="small muted">Add a few more liked movies for ${esc([!okA && nm('a'), !okB && nm('b')].filter(Boolean).join(' and '))} to get a fit score.</p>` : ''}
+    <p class="plot" style="margin-top:12px" id="dplot">${esc(d.ov || 'No plot summary available.')}</p>
+    <h4>Where to watch</h4>
+    ${svcs.length ? `<div class="streams">${svcChips(svcs)}</div>` : `<p class="small muted" style="margin:0">Not streaming on your services right now.</p>`}
+    ${others.length ? `<p class="small muted">${svcs.length ? 'Also on' : 'On other services'}: ${esc(others.slice(0,5).join(', '))}</p>` : ''}
+    <button class="btn primary" style="width:100%;margin-top:14px;min-height:56px" id="dTonight">🍿 We'll watch this tonight</button>
+    <h4>Add to our lists</h4>
+    ${P.map(p => { const cur = S.people[p][d.id] && S.people[p][d.id].s; return `<div class="whorow"><b>${esc(nm(p))}</b><div class="rb" style="margin:0">${[['like','👍 Liked'],['dislike',"👎 Didn't"],['seen','👁️ Seen']].map(([s,l]) => `<button data-dp="${p}" data-s="${s}" class="${cur===s?'on':''}" aria-pressed="${cur===s}">${l}</button>`).join('')}</div></div>`; }).join('')}
+    <button class="btn" style="width:100%;margin-top:6px" id="dBoth">👍 We both liked it</button>
+    <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Close</button></div>`;
+  const bind = sh => {
+    const b = $('#dBack', sh); if (b) b.onclick = openSearch;
+    $('#dplot', sh).onclick = e => e.target.classList.toggle('open');
+    $('#dTonight', sh).onclick = () => chooseTonight(d, svcs, S.mode);
+    $$('[data-dp]', sh).forEach(x => x.onclick = () => { const p = x.dataset.dp, cur = S.people[p][d.id] && S.people[p][d.id].s; setStatus(p, d, cur === x.dataset.s ? '' : x.dataset.s); save(); markStale(); redraw(); toast(cur === x.dataset.s ? `Removed from ${nm(p)}'s list` : `Saved to ${nm(p)}'s list`); });
+    $('#dBoth', sh).onclick = () => { P.forEach(p => setStatus(p, d, 'like')); save(); markStale(); redraw(); toast(`Saved to both lists`); };
+    $$('[data-close]', sh).forEach(x => x.onclick = closeSheet);
+  };
+  const redraw = () => { const sh = $('#sheet'), st = sh.scrollTop; sh.innerHTML = draw(); bind(sh); sh.scrollTop = st; };
+  redraw();
 }
 
 /* filters sheet */
@@ -957,7 +1144,7 @@ function renderMyList(){
   const list = entries(p, cat).sort((x,y) => y.t - x.t);
   box.innerHTML = `<div class="chips" style="margin:12px 0">${CATS.map(([k,l]) => `<button class="chip ${cat===k?'on':''}" data-cat="${k}">${l} · ${counts[k]}</button>`).join('')}</div>
    ${list.length ? list.map(e => rowHTML(p, e)).join('') : `<div class="card-s empty"><div class="big">🎞️</div><p class="muted">Nothing here yet. Use "Add movies" to search, or rate well-known movies.</p></div>`}
-   ${S.history.length ? `<div class="hsec">Picked with Movie Night</div>${S.history.slice().reverse().slice(0,15).map(h => `<div class="mrow" style="padding:8px"><div class="th" style="width:40px;height:60px">${img(h.p,'w92',h.ti)}</div><div class="grow"><div class="tt">${esc(h.ti)}</div><div class="sub">${new Date(h.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${h.mode==='both' ? 'together' : 'for ' + esc(nm(h.mode))}</div></div></div>`).join('')}` : ''}`;
+   ${S.history.length ? `<div class="hsec">Picked with Movie Night</div>${S.history.slice().reverse().slice(0,15).map(h => `<div class="mrow" style="padding:8px"><div class="th" style="width:40px;height:60px">${img(h.p,'w92',h.ti)}</div><div class="grow"><div class="tt">${esc(h.ti)}</div><div class="sub">${new Date(h.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${h.mode==='both' ? 'together' : 'for ' + esc(nm(h.mode))}${h.done ? '' : ' · ⏳ waiting for a rating'}</div></div></div>`).join('')}` : ''}`;
   $$('[data-cat]', box).forEach(b => b.onclick = () => { S.listCat = b.dataset.cat; save(); renderMyList(); });
   bindRate(box, renderMyList);
 }
@@ -1109,27 +1296,34 @@ addEventListener('hashchange', checkHashImport);
 /* ====== help ====== */
 function openHelp(){
   openSheet(`<div class="grab"></div><div class="help"><h2>How Movie Night works</h2>
-   <ol><li><b>Our movies:</b> each person searches for movies they've watched and marks them 👍 liked, 👎 didn't like, 👁️ seen or 🚫 not interested. Quick rate shows well-known movies to tap through fast.</li>
-   <li><b>Pick:</b> choose <i>For ${esc(nm('a'))}</i>, <i>For ${esc(nm('b'))}</i> or <i>Both of us</i>. In Both, movies that fit both tastes rank highest.</li>
-   <li>Each suggestion streams on at least one of your services and says why it was picked.</li>
+   <p class="small muted" style="margin-top:0">Use your phone to find tonight's movie, then watch it on your TV.</p>
+   <ol><li><b>Our movies:</b> each person marks movies they've watched: 👍 liked, 👎 didn't like, 👁️ seen or 🚫 not interested. Quick rate shows well-known movies to tap through fast.</li>
+   <li><b>Pick:</b> choose <i>For ${esc(nm('a'))}</i>, <i>For ${esc(nm('b'))}</i> or <i>Both of us</i>. In Both, movies that fit both tastes rank highest. Tap <b>Next</b> or swipe left to keep going, and swipe right to go back.</li>
+   <li><b>We'll watch this</b> saves it as tonight's pick and shows which service has it and how to find it on your TV.</li>
+   <li>After the movie, rate it on the Pick screen (👍 or 👎 for each of you). It goes into Our movies and improves the next picks.</li>
+   <li><b>🔍 Search</b> any movie to see where it streams and how well it fits each of you, then add it to a list or choose it for tonight.</li>
    <li><b>Settings:</b> rename the two people, turn services on or off, and share your lists with the other phone.</li></ol>
    <h4>Buttons on a suggestion</h4>
-   <table><tr><td>▶ Watch this</td><td>Opens the movie in your app and remembers it. Later the app asks how you liked it.</td></tr>
-   <tr><td>⏭️ Not tonight</td><td>Hides it until tomorrow.</td></tr>
+   <table><tr><td>🍿 We'll watch this</td><td>Tonight's pick: shows where to find it on your TV, then asks you to rate it.</td></tr>
+   <tr><td>Next ›</td><td>The next suggestion (or swipe left). It won't come back tonight.</td></tr>
+   <tr><td>‹</td><td>Go back to the previous one (or swipe right).</td></tr>
    <tr><td>👁️ Seen it</td><td>Saves who has seen it, and whether they liked it.</td></tr>
-   <tr><td>🚫 Not interested</td><td>Never suggest it again.</td></tr>
+   <tr><td>🚫 No thanks</td><td>Not interested: never suggest it again.</td></tr>
+   <tr><td>ℹ️ More</td><td>Fit scores for each of you, and list buttons.</td></tr>
    <tr><td>🔀 Shuffle</td><td>A fresh batch of suggestions.</td></tr></table>
    <h4>Keyboard (desktop)</h4>
    <table><tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>For ${esc(nm('a'))} / for ${esc(nm('b'))} / both</td></tr>
-   <tr><td><kbd>W</kbd> or <kbd>Enter</kbd></td><td>Watch this</td></tr>
-   <tr><td><kbd>N</kbd> or <kbd>→</kbd></td><td>Not tonight</td></tr>
+   <tr><td><kbd>N</kbd> <kbd>→</kbd> <kbd>Space</kbd></td><td>Next</td></tr>
+   <tr><td><kbd>B</kbd> <kbd>←</kbd></td><td>Back</td></tr>
+   <tr><td><kbd>W</kbd> or <kbd>Enter</kbd></td><td>We'll watch this</td></tr>
    <tr><td><kbd>S</kbd></td><td>Seen it</td></tr>
-   <tr><td><kbd>X</kbd></td><td>Not interested</td></tr>
+   <tr><td><kbd>X</kbd></td><td>No thanks</td></tr>
+   <tr><td><kbd>I</kbd></td><td>More about this movie</td></tr>
    <tr><td><kbd>F</kbd></td><td>Filters</td></tr>
    <tr><td><kbd>R</kbd></td><td>Shuffle</td></tr>
    <tr><td><kbd>U</kbd></td><td>Undo the last action</td></tr>
+   <tr><td><kbd>/</kbd></td><td>Search any movie</td></tr>
    <tr><td><kbd>P</kbd> <kbd>L</kbd> <kbd>,</kbd></td><td>Pick / Our movies / Settings</td></tr>
-   <tr><td><kbd>/</kbd></td><td>Search movies</td></tr>
    <tr><td><kbd>?</kbd></td><td>This help</td></tr>
    <tr><td><kbd>Esc</kbd></td><td>Close a panel</td></tr></table>
    <h4>On iPhone</h4><p class="small muted">In Safari, tap Share → <b>Add to Home Screen</b> to use Movie Night like an app.</p>
@@ -1138,6 +1332,7 @@ function openHelp(){
    <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn primary" data-close>Got it</button></div>`);
 }
 $('#helpBtn').onclick = openHelp;
+$('#searchBtn').onclick = openSearch;
 
 /* ====== keyboard ====== */
 document.addEventListener('keydown', e => {
@@ -1153,7 +1348,7 @@ document.addEventListener('keydown', e => {
   if (k === 'p') return setTab('pick');
   if (k === 'l') return setTab('lists');
   if (k === ',') return setTab('settings');
-  if (k === '/') { e.preventDefault(); S.listView = 'add'; setTab('lists'); setTimeout(() => $('#q') && $('#q').focus(), 0); return; }
+  if (k === '/') { e.preventDefault(); openSearch(); return; }
   if (S.tab !== 'pick') return;
   if (k === '1') return setMode('a');
   if (k === '2') return setMode('b');
@@ -1161,8 +1356,8 @@ document.addEventListener('keydown', e => {
   if (k === 'f') return openFilters();
   if (k === 'r') { memo.clear(); return buildDeck(); }
   if (tag === 'button' && (k === 'enter' || k === ' ')) return;
-  const map = {w:'watch', enter:'watch', n:'skip', arrowright:'skip', s:'seen', x:'no'};
-  if (map[k] && deck[deckIdx]) { e.preventDefault(); act(map[k]); }
+  const map = {w:'watch', enter:'watch', n:'next', arrowright:'next', ' ':'next', b:'back', arrowleft:'back', s:'seen', x:'no', i:'detail'};
+  if (map[k] && (deck[deckIdx] || map[k] === 'back')) { e.preventDefault(); act(map[k]); }
 });
 
 /* ====== PWA icon + manifest (generated, so the page stays one file) ====== */

@@ -8,10 +8,16 @@ It's one self-contained `index.html` file (HTML, CSS and JavaScript together), w
 
 ## How it works
 
-1. **Each of you lists movies you've liked** (and, if you want, ones you disliked or have already seen).
+Use your phone to *find* the movie, then watch it on your TV.
+
+1. **Each of you lists movies you've watched**: liked, disliked or just seen. Quick rate shows well-known movies to tap through fast.
 2. **Choose who it's for:** *For him*, *For her*, or *Both of us*. In *Both* mode, movies that fit both of your tastes rank first.
-3. **Get suggestions** that are streaming on your services right now, each with the poster, year, runtime, rating, genres, plot, where to watch it, and *why* it was picked (for example "because you both liked Inception").
-4. Tap **Watch this**, **Not tonight**, **Seen it** or **Not interested**. Filter by mood or genre, maximum runtime and decade.
+3. **Flip through suggestions** that are streaming on your services right now. Tap **Next** (or swipe left) for the next one, and swipe right to go back. Each one shows the poster, year, runtime, rating, genres, plot, where it streams, and *why* it was picked (for example "because you both liked Inception").
+4. Tap **We'll watch this**. It's saved as tonight's pick, and the app shows which service has it and how to find it on your TV.
+5. **After the movie, rate it**: a 👍 or 👎 from each of you on the Pick screen. The ratings go into *Our movies* automatically and make the next picks better. Unrated picks wait on a "Rate what you watched" card.
+6. **Search any movie** (🔍) to see where it streams and how well it fits each of you and both of you, then add it to his, her or both lists, or choose it for tonight.
+
+Filter by mood or genre, maximum runtime and decade. **Seen it** and **No thanks** keep movies out of future suggestions.
 
 Default services: Netflix, YouTube TV, Prime Video, Apple TV+, Disney+, Hulu, Paramount+, HBO Max and Peacock. Turn each one on or off in Settings.
 
@@ -34,15 +40,17 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 | Key | Action |
 |---|---|
 | `1` / `2` / `3` | For him / for her / both |
-| `W` or `Enter` | Watch this |
-| `N` or `→` | Not tonight |
+| `N`, `→` or `Space` | Next suggestion |
+| `B` or `←` | Back |
+| `W` or `Enter` | We'll watch this |
 | `S` | Seen it |
-| `X` | Not interested |
+| `X` | No thanks (not interested) |
+| `I` | More about this movie (fit scores) |
 | `F` | Filters |
 | `R` | Shuffle |
 | `U` | Undo the last action |
+| `/` | Search any movie |
 | `P` / `L` / `,` | Pick / Our movies / Settings |
-| `/` | Search movies |
 | `?` | Help |
 | `Esc` | Close a panel |
 
