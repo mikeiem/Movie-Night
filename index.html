@@ -223,6 +223,13 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--li
 .fit .fboth{background:rgba(169,139,255,.2);color:#cdb9ff}
 .pseg{margin:8px 0 4px}
 .pseg button{min-height:40px;font-size:14px}
+.psvc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:8px calc(-18px - var(--safe-r)) 0 calc(-18px - var(--safe-l));padding:2px calc(18px + var(--safe-r)) 4px calc(18px + var(--safe-l))}
+.psvc::-webkit-scrollbar{display:none}
+.psvc .chip{flex:none;min-height:38px;padding:0 12px;font-size:13.5px}
+.psvc .chip i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block}
+.psvc .chip.on{background:color-mix(in srgb,var(--c) 30%,var(--s2));border-color:var(--c)}
+.psvc .chip.all.on{background:#3a2440;border-color:var(--ac)}
+@media(min-width:700px){.psvc{flex-wrap:wrap;overflow:visible;margin:8px 0 0;padding:2px 0 4px}}
 .pend{border-color:rgba(255,179,92,.45);background:linear-gradient(160deg,#21192a,var(--s1))}
 .pend .lbl{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--ac2)}
 .pend .rb button.on[data-s=like]{background:rgba(61,220,151,.18);border-color:var(--ok);color:#b8f5da}
@@ -1010,19 +1017,36 @@ async function openDetail(id, from){
   redraw();
 }
 
-/* most popular: the top 20 right now, on your services or everywhere */
+/* most popular: the top 40 right now, on your services, on one service, or everywhere */
 const popCache = {}, popInfo = {};
 let popScroll = 0, popTok = 0;
+const popSvc = () => S.popSvc && S.services[S.popSvc] && SVC[S.popSvc] ? S.popSvc : '';
+function popHead(){
+  const scope = S.popScope === 'all' ? 'all' : 'mine', one = popSvc();
+  const svcs = SERVICES.filter(x => S.services[x.k]);
+  return `<div class="seg pseg" role="tablist" aria-label="Which movies">${[['mine','Your services'],['all','All services']].map(([k,l]) => `<button role="tab" data-pscope="${k}" class="${scope===k?'on':''}" aria-selected="${scope===k}">${l}</button>`).join('')}</div>
+    ${scope === 'mine' && svcs.length > 1 ? `<div class="psvc" id="psvc" role="tablist" aria-label="Which service">${[['', 'All of them', 'var(--ac)'], ...svcs.map(x => [x.k, x.n, x.c])].map(([k,l,c]) => `<button role="tab" class="chip${k ? '' : ' all'}${one===k?' on':''}" data-psvc="${k}" style="--c:${c}" aria-selected="${one===k}">${k ? '<i></i>' : ''}${esc(l)}</button>`).join('')}</div>` : ''}`;
+}
+function bindPopHead(sh){
+  const redo = () => {
+    const row = $('#psvc', sh), x = row ? row.scrollLeft : 0;
+    $('#phead', sh).innerHTML = popHead(); bindPopHead(sh);
+    const r2 = $('#psvc', sh); if (r2) { r2.scrollLeft = x; const on = $('.chip.on', r2); if (on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'nearest'}); }
+    popScroll = 0; sh.scrollTop = 0; loadPopular();
+  };
+  $$('[data-pscope]', sh).forEach(b => b.onclick = () => { if (S.popScope === b.dataset.pscope) return; S.popScope = b.dataset.pscope; save(); redo(); });
+  $$('[data-psvc]', sh).forEach(b => b.onclick = () => { if (popSvc() === b.dataset.psvc) return; S.popSvc = b.dataset.psvc; save(); redo(); });
+}
 function openPopular(keep){
   if (!S.key) { toast(errText(new AppErr('nokey'))); return; }
   if (!keep) popScroll = 0;
-  const scope = S.popScope === 'all' ? 'all' : 'mine';
   openSheet(`<div class="grab"></div><h2>🔥 Most popular</h2>
-    <div class="seg pseg" role="tablist" aria-label="Which movies">${[['mine','Your services'],['all','All services']].map(([k,l]) => `<button role="tab" data-pscope="${k}" class="${scope===k?'on':''}" aria-selected="${scope===k}">${l}</button>`).join('')}</div>
+    <div id="phead">${popHead()}</div>
     <p class="small muted" id="pnote" style="margin:6px 0 10px"></p>
     <div id="pres"></div>
     <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Close</button></div>`, sh => {
-    $$('[data-pscope]', sh).forEach(b => b.onclick = () => { if (S.popScope === b.dataset.pscope) return; S.popScope = b.dataset.pscope; save(); openPopular(); });
+    bindPopHead(sh);
+    const on = $('#psvc .chip.on', sh); if (on && popSvc()) { const r = $('#psvc', sh); r.scrollLeft = on.offsetLeft - 60; }
     sh.onscroll = () => { if ($('#pres', sh)) popScroll = sh.scrollTop; };
     loadPopular(keep);
   });
@@ -1034,13 +1058,15 @@ function popExtra(id){
   return (i.svcs.length ? svcChips(i.svcs) : '<span class="small muted">Not on your services</span>') + (fit ? `<span class="fit">${fit}</span>` : '');
 }
 async function loadPopular(keep){
-  const scope = S.popScope === 'all' ? 'all' : 'mine', t = ++popTok, box = $('#pres'), note = $('#pnote');
+  const scope = S.popScope === 'all' ? 'all' : 'mine', one = scope === 'mine' ? popSvc() : '', t = ++popTok, box = $('#pres'), note = $('#pnote');
   if (!box) return;
   const on = SERVICES.filter(x => S.services[x.k]).length;
-  note.textContent = scope === 'mine'
-    ? `The 20 most popular movies right now that stream on your ${on} service${on === 1 ? '' : 's'}.`
-    : 'What everyone is watching this week, on any service. Some are only in theaters or to rent.';
-  const c = popCache[scope];
+  const setNote = n => note.textContent = scope === 'all' ? 'What everyone is watching this week, on any service. Some are only in theaters or to rent.'
+    : one ? `The ${n} most popular movies on ${SVC[one].n} right now. This is TMDB's ranking, not ${SVC[one].n}'s own Top 10.`
+    : `The ${n} most popular movies right now that stream on your ${on} service${on === 1 ? '' : 's'}.`;
+  setNote(40);
+  const ck = scope === 'all' ? 'all' : 'mine:' + one;
+  const c = popCache[ck];
   let list = c && now() - c.t < 3*36e5 ? c.list : null;
   if (!list) {
     box.innerHTML = '<p style="text-align:center;margin:30px 0"><span class="spinner"></span></p>';
@@ -1048,12 +1074,14 @@ async function loadPopular(keep){
       let r;
       if (scope === 'mine') {
         await loadProviders();
-        const pids = enabledProviderIds();
+        const pids = one ? Object.entries(PROV || {}).filter(([,k]) => k === one).map(([id]) => id) : enabledProviderIds();
         if (!pids.length) throw new AppErr('noservices');
-        r = await api('/discover/movie', {watch_region:'US', with_watch_providers:pids.join('|'), with_watch_monetization_types:'flatrate|free|ads', sort_by:'popularity.desc', include_adult:'false', 'vote_count.gte':50});
-      } else r = await api('/trending/movie/week');
-      list = (r.results || []).filter(m => !m.adult).slice(0, 20).map(lite);
-      popCache[scope] = {t:now(), list};
+        const q = {watch_region:'US', with_watch_providers:pids.join('|'), with_watch_monetization_types:'flatrate|free|ads', sort_by:'popularity.desc', include_adult:'false', 'vote_count.gte':50};
+        r = await Promise.all([1, 2].map(page => api('/discover/movie', Object.assign({page}, q))));
+      } else r = await Promise.all([1, 2].map(page => api('/trending/movie/week', {page})));
+      const seen = new Set();
+      list = r.flatMap(x => x.results || []).filter(m => !m.adult && !seen.has(m.id) && seen.add(m.id)).slice(0, 40).map(lite);
+      popCache[ck] = {t:now(), list};
     } catch(e) {
       if (t !== popTok || !$('#pres')) return;
       box.innerHTML = e.code === 'noservices'
@@ -1064,7 +1092,8 @@ async function loadPopular(keep){
     }
   }
   if (t !== popTok || !$('#pres')) return;
-  if (!list.length) { box.innerHTML = '<p class="muted">No movies found right now. Try again later.</p>'; return; }
+  setNote(list.length);
+  if (!list.length) { box.innerHTML = `<p class="muted">No movies found${one ? ' on ' + esc(SVC[one].n) : ''} right now. Try again later.</p>`; return; }
   box.innerHTML = list.map((m, i) => `<button class="mrow prow" data-pop="${m.id}"><span class="rk">${i + 1}</span><div class="th">${img(m.p,'w92',m.ti)}</div><div class="grow"><div class="tt">${esc(m.ti)}</div><div class="sub">${[esc(m.y), m.va ? `<span class="star" style="color:#ffd166">★</span> ${m.va.toFixed(1)}` : ''].filter(Boolean).join(' · ')} ${badges(m.id)}</div><div class="px" id="px${m.id}">${popExtra(m.id)}</div></div></button>`).join('');
   $$('[data-pop]', box).forEach(b => b.onclick = () => openDetail(+b.dataset.pop, 'pop'));
   if (keep && popScroll) { const sh = $('#sheet'); sh.scrollTop = popScroll; }
@@ -1393,7 +1422,7 @@ function openHelp(){
    <li><b>Pick:</b> choose <i>For ${esc(nm('a'))}</i>, <i>For ${esc(nm('b'))}</i> or <i>Both of us</i>. In Both, movies that fit both tastes rank highest. Tap <b>Next</b> or swipe left to keep going, and swipe right to go back.</li>
    <li><b>We'll watch this</b> saves it as tonight's pick and shows which service has it and how to find it on your TV.</li>
    <li>After the movie, rate it on the Pick screen (👍 or 👎 for each of you). It goes into Our movies and improves the next picks.</li>
-   <li><b>🔥 Popular</b> shows the 20 most popular movies right now, on your services or on all of them. Scroll the list and tap one to see how well it fits and where to watch it.</li>
+   <li><b>🔥 Popular</b> shows the 40 most popular movies right now: on all your services, on just one (tap Netflix, Prime Video and so on), or on every service. Scroll the list and tap one to see how well it fits and where to watch it.</li>
    <li><b>🔍 Search</b> any movie to see where it streams and how well it fits each of you, then add it to a list or choose it for tonight.</li>
    <li><b>Settings:</b> rename the two people, turn services on or off, and share your lists with the other phone.</li></ol>
    <h4>Buttons on a suggestion</h4>
@@ -1416,7 +1445,7 @@ function openHelp(){
    <tr><td><kbd>R</kbd></td><td>Shuffle</td></tr>
    <tr><td><kbd>U</kbd></td><td>Undo the last action</td></tr>
    <tr><td><kbd>/</kbd></td><td>Search any movie</td></tr>
-   <tr><td><kbd>T</kbd></td><td>Most popular (top 20)</td></tr>
+   <tr><td><kbd>T</kbd></td><td>Most popular (top 40)</td></tr>
    <tr><td><kbd>P</kbd> <kbd>L</kbd> <kbd>,</kbd></td><td>Pick / Our movies / Settings</td></tr>
    <tr><td><kbd>?</kbd></td><td>This help</td></tr>
    <tr><td><kbd>Esc</kbd></td><td>Close a panel</td></tr></table>
