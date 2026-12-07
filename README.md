@@ -10,16 +10,21 @@ It's one self-contained `index.html` file (HTML, CSS and JavaScript together), w
 
 Use your phone to *find* the movie, then watch it on your TV.
 
-1. **Each of you lists movies you've watched**: liked, disliked or just seen. Quick rate shows well-known movies to tap through fast.
+1. **Each of you lists movies you've watched**: 👍👍 loved it, 👍 liked, 👎 disliked or just seen. Loved movies count extra when the app picks. Quick rate shows well-known movies to tap through fast.
 2. **Choose who it's for:** *For him*, *For her*, or *Both of us*. In *Both* mode, movies that fit both of your tastes rank first.
-3. **Flip through suggestions** that are streaming on your services right now. Tap **Next** (or swipe left) for the next one, and swipe right to go back. Each one shows the poster, year, runtime, rating, genres, plot, where it streams, and *why* it was picked (for example "because you both liked Inception").
-4. Tap **We'll watch this**. It's saved as tonight's pick, and the app shows which service has it and how to find it on your TV.
-5. **After the movie, rate it**: a 👍 or 👎 from each of you on the Pick screen. The ratings go into *Our movies* automatically and make the next picks better. Unrated picks wait on a "Rate what you watched" card.
-6. **🔥 Popular** shows the 100 most popular movies right now: on all your services, on just one (tap Netflix, Prime Video and so on), or on every service. Scroll the list and tap one to see where it streams and how well it fits each of you.
+3. **Flip through suggestions** that are streaming on your services right now. Tap **Next** (or swipe left) for the next one, and swipe right to go back. Each one shows the poster, year, runtime, age rating, language, genres, the story, the director, writers and top cast, scores (TMDB, IMDb, and Rotten Tomatoes and Metacritic with an optional free OMDb key), a ▶ trailer, what time it would end if you start now, where it streams, and *why* it was picked (for example "because you both loved Inception").
+4. Not sure yet? Tap the 🔖 on the poster to **save it for later** and keep looking. The 🔖 button next to Popular shows what you saved, so you can compare and choose.
+5. Tap **We'll watch this**. It's saved as tonight's pick, and the app shows which service has it and how to find it on your TV.
+6. **After the movie, rate it**: 👍👍, 👍 or 👎 from each of you on the Pick screen. The ratings go into *Our movies* automatically and make the next picks better. Unrated picks wait on a "Rate what you watched" card.
+7. **🔥 Popular** shows the 200 most popular movies right now: on all your services, on just one (tap Netflix, Prime Video and so on), or on every service. Scroll the list and tap one to see where it streams and how well it fits each of you.
    The popular list comes from TMDB: its popularity ranking of movies streaming on your services, or its trending-this-week list for all services. It is not Netflix's or Prime's own Top 10, which they don't offer to apps.
-7. **Search any movie** (🔍) to see where it streams and how well it fits each of you and both of you, then add it to his, her or both lists, or choose it for tonight.
+8. **Search any movie** (🔍) to see where it streams and how well it fits each of you and both of you, then add it to his, her or both lists, or choose it for tonight.
 
-Filter by mood (including 💘 RomCom: comedies that are also romances) or genre, maximum runtime and decade. **Seen it** and **No thanks** keep movies out of future suggestions.
+Filter by mood (including 💘 RomCom: comedies that are also romances) or genre, maximum runtime and decade. **Seen it** (with one-tap *Both loved it* and *Both liked it*) and **No thanks** keep movies out of future suggestions. **ℹ️ More** adds the full cast and *More like this*.
+
+### How picks are chosen
+
+Each suggestion is scored for each person: how close it is to movies they liked (loved ones count most), the genres they like and dislike, and a rating weighted by how many people voted. It loses points for things that usually feel off: a genre the person never watches or dislikes (horror, animation and so on), subtitles for someone who only likes English-language movies, or a movie much older than anything they like. In *Both of us*, the person it fits less counts most. Suggestions that come from the same liked movie are spread out for variety.
 
 Default services: Netflix, YouTube TV, Prime Video, Apple TV+, Disney+, Hulu, Paramount+, HBO Max and Peacock. Turn each one on or off in Settings.
 
@@ -37,6 +42,8 @@ Movie details and streaming availability (US) come from [TMDB](https://www.themo
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
+**Rotten Tomatoes scores (optional):** TMDB doesn't have them, so Movie Night can get Rotten Tomatoes, IMDb and Metacritic scores from [OMDb](https://www.omdbapi.com/apikey.aspx). The free key gives 1,000 lookups a day: choose FREE, enter your email and click the activation link. Paste the key in Settings. Without it, the 🍅 button opens the movie on Rotten Tomatoes.
+
 ## Keyboard shortcuts (desktop)
 
 | Key | Action |
@@ -46,13 +53,14 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 | `B` or `←` | Back |
 | `W` or `Enter` | We'll watch this |
 | `S` | Seen it |
+| `M` | Save for later |
 | `X` | No thanks (not interested) |
-| `I` | More about this movie (fit scores) |
+| `I` | More about this movie (cast, trailer, scores, fit) |
 | `F` | Filters |
 | `R` | Shuffle |
 | `U` | Undo the last action |
 | `/` | Search any movie |
-| `T` | Most popular (top 100) |
+| `T` | Most popular (top 200) |
 | `P` / `L` / `,` | Pick / Our movies / Settings |
 | `?` | Help |
 | `Esc` | Close a panel |

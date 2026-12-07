@@ -112,7 +112,7 @@ input:focus{border-color:var(--ac)}
 .mbody{padding:0 14px 14px}
 .plot{margin:0 0 10px;color:#dcdce8;font-size:15px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 .plot.open{-webkit-line-clamp:unset}
-@media(max-width:699px){.movie .plot{-webkit-line-clamp:3}.movie .plot.open{-webkit-line-clamp:unset}}
+.movie .plot{-webkit-line-clamp:7}.movie .plot.open{-webkit-line-clamp:unset}
 .streams{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .svc{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:9px;font-size:13px;font-weight:750;background:var(--c);color:var(--f,#fff)}
 .actions{display:grid;gap:8px;margin-top:12px}
@@ -200,9 +200,9 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--li
 .movie{touch-action:pan-y;transition:transform .18s ease,opacity .18s ease}
 .movie.drag{transition:none}
 .actbar{position:sticky;bottom:calc(74px + var(--safe-b));z-index:10;margin:4px -6px 0;padding:14px 6px 8px;background:linear-gradient(180deg,rgba(11,11,18,0),rgba(11,11,18,.94) 24%)}
-.navrow{display:grid;grid-template-columns:52px 1fr;gap:8px}
+.navrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .navrow .btn{min-height:58px;padding:0 6px;font-size:16px;border-radius:16px;white-space:nowrap}
-.navrow .back{font-size:26px;padding:0}
+.navrow .back{font-size:17px}
 .btn.next{background:#2f2f46;border-color:#4a4a66;font-size:18px;font-weight:750}
 .btn.next:not(:disabled){background:linear-gradient(135deg,#3a3a58,#2f2f46)}
 .row2b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
@@ -251,6 +251,51 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--li
   .actions{grid-template-columns:1.2fr 2fr}
   .actions .big{min-height:56px}
 }
+.rb button.on[data-s=love]{background:rgba(255,209,102,.2);border-color:#ffd166;color:#ffe9b0}
+.rb button.on[data-s=none]{background:var(--s3);border-color:var(--mu);color:var(--tx)}
+.rb.tight{gap:4px}.rb.tight button{min-width:40px;padding:0 7px}.rb.tight button[data-s=none]{font-size:12.5px;padding:0 6px}
+.whorow.tight{grid-template-columns:52px 1fr;gap:6px}
+.gcell .gb button.on.love{background:rgba(255,209,102,.28);border-color:#ffd166;font-size:13px;letter-spacing:-2px}
+.tagline{font-style:italic;color:#c9c9dc;font-size:14px;line-height:1.3}
+.ends{font-size:13px;color:var(--mu)}
+.crewl{font-size:14px;color:#d2d2e2;margin:0 0 12px;display:grid;gap:2px}
+.crewl b{color:var(--mu);font-weight:600;margin-right:6px}
+.scores{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.sc{display:inline-flex;flex-direction:column;justify-content:center;min-height:46px;padding:4px 11px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);text-decoration:none;color:var(--tx);line-height:1.15;text-align:left}
+.sc b{font-size:15px}
+.sc i{font-style:normal;font-size:11px;color:var(--mu)}
+a.sc:active,button.sc:active{transform:scale(.97)}
+.sc.tr{background:rgba(255,93,115,.16);border-color:rgba(255,93,115,.5);flex-direction:row;align-items:center;gap:6px;font-weight:700;font-size:14.5px}
+.lbl2{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin:2px 0 8px}
+.cast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px;margin:0 0 14px}
+@media(min-width:700px){.movie .cast{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cm{display:flex;gap:8px;align-items:center;min-width:0}
+.cm .ci{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;background:var(--s3)}
+.cm .ci img{width:100%;height:100%;object-fit:cover}
+.cm .ci .ph{font-size:13px;padding:0}
+.cm .cn{font-size:13px;font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm .cr{font-size:12px;color:var(--mu);line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.savebtn{position:absolute;top:6px;left:6px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(11,11,18,.72);border:1px solid rgba(255,255,255,.28);font-size:19px;display:grid;place-items:center}
+.savebtn:active{transform:scale(.92)}
+.mlt{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 calc(-18px - var(--safe-r)) 0 calc(-18px - var(--safe-l));padding:2px calc(18px + var(--safe-r)) 6px calc(18px + var(--safe-l))}
+.mlt::-webkit-scrollbar{display:none}
+.mlt button{flex:none;width:96px;text-align:left;color:var(--tx);padding:0}
+.mlt .mp{width:96px;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--s3)}
+.mlt .mp img{width:100%;height:100%;object-fit:cover}
+.mlt .mt{font-size:12px;font-weight:650;margin-top:4px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.quick .btn{min-height:54px;font-size:14.5px;padding:0 8px}
+.vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:0 0 6px}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.savedbtn{min-height:50px;padding:0 12px;font-size:15px;flex:none;white-space:nowrap}
+.srow{display:flex;gap:10px;align-items:center;padding:8px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px}
+.srow .th{width:50px;height:75px;border-radius:8px;overflow:hidden;flex:none;background:var(--s3);padding:0}
+.srow .th img{width:100%;height:100%;object-fit:cover}
+.srow .go{flex:1;min-width:0;text-align:left;color:var(--tx);padding:0}
+.srow .px{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px;align-items:center;min-height:22px}
+.srow .svc{padding:2px 7px;font-size:11.5px;border-radius:7px}
+.srow .fit{font-size:11.5px;gap:4px}
+.srow .fit span{padding:2px 7px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -286,7 +331,8 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--li
 /* ====== constants ====== */
 const API = 'https://api.themoviedb.org/3';
 const IMG = 'https://image.tmdb.org/t/p/';
-const STORE = 'movienight.v1', DETK = 'movienight.details', PROVK = 'movienight.providers';
+const OMDB = 'https://www.omdbapi.com/';
+const STORE = 'movienight.v1', DETK = 'movienight.details', PROVK = 'movienight.providers', OMK = 'movienight.omdb';
 const GENRES = {28:'Action',12:'Adventure',16:'Animation',35:'Comedy',80:'Crime',99:'Documentary',18:'Drama',10751:'Family',14:'Fantasy',36:'History',27:'Horror',10402:'Music',9648:'Mystery',10749:'Romance',878:'Sci-Fi',53:'Thriller',10752:'War',37:'Western'};
 const MOODS = [
   {k:'laugh', l:'😂 Make us laugh', g:[35]},
@@ -332,7 +378,7 @@ function svcFor(name){
 /* ====== state ====== */
 function defaults(){
   return {v:1, names:{a:'Him', b:'Her'}, people:{a:{}, b:{}}, services:Object.fromEntries(SERVICES.map(s=>[s.k,true])),
-    key:'', skipped:{}, history:[], filters:{mood:'', genres:[], rt:0, dec:''}, mode:'both', tab:'pick', listP:'a', listView:'add', listCat:'like'};
+    key:'', omdb:'', saved:{}, skipped:{}, history:[], filters:{mood:'', genres:[], rt:0, dec:''}, mode:'both', tab:'pick', listP:'a', listView:'add', listCat:'like'};
 }
 function load(){
   const d = defaults();
@@ -344,6 +390,8 @@ function load(){
       m.people = Object.assign({a:{}, b:{}}, s.people);
       m.services = Object.assign(defaults().services, s.services);
       m.filters = Object.assign(defaults().filters, s.filters);
+      if (!m.saved || typeof m.saved !== 'object') m.saved = {};
+      if (typeof m.omdb !== 'string') m.omdb = '';
       return m;
     }
   } catch(e) {}
@@ -361,6 +409,11 @@ function subj(p){ const n = nm(p); return n==='Him' ? 'he' : n==='Her' ? 'she' :
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const personsOf = mode => mode==='both' ? ['a','b'] : [mode];
 const now = () => Date.now();
+const LIKE = s => s === 'like' || s === 'love';
+const ICON = {love:'👍👍', like:'👍', dislike:'👎', seen:'👁️', no:'🚫'};
+const endsAt = rt => rt ? new Date(now() + (rt + 3)*6e4).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : '';
+const langName = l => { try { return new Intl.DisplayNames(['en'], {type:'language'}).of(l); } catch(e) { return l; } };
+const initials = n => String(n || '').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('');
 
 /* ====== helpers ====== */
 const $ = (s, r=document) => r.querySelector(s);
@@ -380,7 +433,8 @@ document.addEventListener('error', e => {
 }, true);
 function lite(m){
   return {id:m.id, ti:m.title || m.ti, y:(m.release_date||'').slice(0,4) || m.y || '', p:m.poster_path ?? m.p ?? null,
-    g:m.genre_ids || (m.genres ? m.genres.map(x=>x.id) : m.g) || [], va:m.vote_average||0, vc:m.vote_count||0, ov:m.overview||''};
+    g:m.genre_ids || (m.genres ? m.genres.map(x=>x.id) : m.g) || [], va:m.vote_average||0, vc:m.vote_count||0, ov:m.overview||'',
+    l:m.original_language || m.l || '', po:m.popularity || m.po || 0};
 }
 
 /* ====== network ====== */
@@ -461,18 +515,90 @@ function saveDet(){
     try { localStorage.setItem(DETK, JSON.stringify(DET)); } catch(e) { DET = {}; try{localStorage.removeItem(DETK);}catch(_){} }
   }, 400);
 }
+const DV = 2;
 async function getDetails(id){
   const c = DET[id];
-  if (c && now() - c.t < 2*864e5) return c.d;
-  const m = await api('/movie/' + id, {append_to_response:'watch/providers,release_dates'});
+  if (c && c.d.v === DV && now() - c.t < 2*864e5) return c.d;
+  const m = await api('/movie/' + id, {append_to_response:'watch/providers,release_dates,credits,videos,external_ids'});
   const wp = (m['watch/providers'] && m['watch/providers'].results && m['watch/providers'].results.US) || {};
   const provs = [...(wp.flatrate||[]), ...(wp.ads||[]), ...(wp.free||[])].map(p => [p.provider_id, p.provider_name]);
   let cert = '';
   const rd = ((m.release_dates && m.release_dates.results) || []).find(r => r.iso_3166_1 === 'US');
   if (rd) { const pick = rd.release_dates.find(x => x.certification && x.type===3) || rd.release_dates.find(x => x.certification); cert = pick ? pick.certification : ''; }
-  const d = Object.assign(lite(m), {rt:m.runtime||0, cert, provs, link:wp.link||''});
+  const cr = m.credits || {}, crew = cr.crew || [];
+  const cast = (cr.cast || []).slice(0, 10).map(x => [x.name, x.character || '', x.profile_path || null]);
+  const dir = [...new Set(crew.filter(x => x.job === 'Director').map(x => x.name))].slice(0, 2);
+  const wri = [...new Set(crew.filter(x => x.job === 'Screenplay' || x.job === 'Writer').map(x => x.name))].slice(0, 3);
+  const vids = ((m.videos && m.videos.results) || []).filter(v => v.site === 'YouTube' && v.key);
+  const tr = vids.find(v => v.type === 'Trailer' && v.official) || vids.find(v => v.type === 'Trailer') || vids.find(v => v.type === 'Teaser');
+  const d = Object.assign(lite(m), {v:DV, rt:m.runtime||0, cert, provs, link:wp.link||'', tag:m.tagline||'', cast, dir, wri,
+    tr:tr ? tr.key : '', imdb:(m.external_ids && m.external_ids.imdb_id) || m.imdb_id || '', col:m.belongs_to_collection ? m.belongs_to_collection.name : ''});
   DET[id] = {t:now(), d}; saveDet();
   return d;
+}
+
+/* Rotten Tomatoes, IMDb and Metacritic scores come from OMDb (optional free key), cached for a week */
+let OM = {};
+try { OM = JSON.parse(localStorage.getItem(OMK) || '{}') || {}; } catch(e) { OM = {}; }
+let omdbBad = false;
+const omP = new Map();
+const omCached = d => { const c = d.imdb && OM[d.imdb]; return c && now() - c.t < 7*864e5 ? c.r : undefined; };
+function getScores(d){
+  if (!S.omdb || !d.imdb || omdbBad) return Promise.resolve(null);
+  const c = omCached(d); if (c !== undefined) return Promise.resolve(c);
+  if (omP.has(d.imdb)) return omP.get(d.imdb);
+  const pr = (async () => {
+    let r;
+    try {
+      const u = new URL(OMDB, location.href); u.searchParams.set('i', d.imdb); u.searchParams.set('apikey', S.omdb.trim());
+      r = await (await fetch(u)).json();
+    } catch(e) { return null; }
+    if (r.Response === 'False' && /key|limit/i.test(r.Error || '')) { omdbBad = true; return null; }
+    const rat = {}; (r.Ratings || []).forEach(x => rat[x.Source] = x.Value);
+    const ok = v => v && v !== 'N/A' ? String(v) : '';
+    const out = {rt:ok(rat['Rotten Tomatoes']), im:ok(r.imdbRating), mc:ok(r.Metascore)};
+    OM[d.imdb] = {t:now(), r:out};
+    const ks = Object.keys(OM); if (ks.length > 500) ks.sort((x,y) => OM[x].t - OM[y].t).slice(0, ks.length - 500).forEach(k => delete OM[k]);
+    try { localStorage.setItem(OMK, JSON.stringify(OM)); } catch(e) {}
+    return out;
+  })();
+  omP.set(d.imdb, pr); pr.finally(() => omP.delete(d.imdb));
+  return pr;
+}
+const rtSearch = d => 'https://www.rottentomatoes.com/search?search=' + encodeURIComponent(d.ti);
+/* sc: undefined = still loading, null = no OMDb key or no answer */
+function scoresHTML(d, sc){
+  const out = [], loading = sc === undefined && S.omdb && d.imdb && !omdbBad;
+  if (d.va) out.push(`<span class="sc"><b>★ ${d.va.toFixed(1)}</b><i>TMDB</i></span>`);
+  out.push(`<a class="sc" href="${rtSearch(d)}" target="_blank" rel="noopener"><b>🍅 ${sc && sc.rt ? esc(sc.rt) : loading ? '…' : S.omdb && !omdbBad ? '–' : 'Look up ›'}</b><i>Rotten Tomatoes</i></a>`);
+  if (d.imdb) out.push(`<a class="sc" href="https://www.imdb.com/title/${esc(d.imdb)}/" target="_blank" rel="noopener"><b>${sc && sc.im ? '⭐ ' + esc(sc.im) : loading ? '…' : 'Open ›'}</b><i>IMDb</i></a>`);
+  if (sc && sc.mc) out.push(`<span class="sc"><b>${esc(sc.mc)}</b><i>Metacritic</i></span>`);
+  if (d.tr) out.push(`<button class="sc tr" data-trailer="${esc(d.tr)}" data-tt="${esc(d.ti)}">▶ Trailer</button>`);
+  return out.join('');
+}
+function bindTrailer(root){ $$('[data-trailer]', root).forEach(b => b.onclick = e => { e.stopPropagation(); openTrailer(b.dataset.trailer, b.dataset.tt); }); }
+function fillScores(d){
+  if (!S.omdb || !d.imdb || omCached(d) !== undefined) return;
+  getScores(d).then(r => $$(`[data-did="${d.id}"]`).forEach(b => { b.innerHTML = scoresHTML(d, r); bindTrailer(b); }));
+}
+function trailerHTML(key, title){
+  const k = encodeURIComponent(key);
+  return `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${k}?autoplay=1&playsinline=1&rel=0" title="${esc(title)} trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+    <p class="small muted" style="margin:0 0 10px">Not playing? <a href="https://www.youtube.com/watch?v=${k}" target="_blank" rel="noopener">Watch it on YouTube ›</a></p>`;
+}
+function openTrailer(key, title){
+  const slot = $('#dvid');
+  if (slot && !$('#overlay').classList.contains('hidden')) { slot.innerHTML = trailerHTML(key, title); slot.scrollIntoView({block:'nearest', behavior:'smooth'}); return; }
+  openSheet(`<div class="grab"></div><h2>▶ ${esc(title)}</h2>${trailerHTML(key, title)}<div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn primary" data-close>Close</button></div>`);
+}
+function crewHTML(d){
+  const parts = [d.dir && d.dir.length ? `<div><b>Directed by</b>${esc(d.dir.join(', '))}</div>` : '', d.wri && d.wri.length ? `<div><b>Written by</b>${esc(d.wri.join(', '))}</div>` : ''].filter(Boolean);
+  return parts.length ? `<div class="crewl">${parts.join('')}</div>` : '';
+}
+function castHTML(d, n){
+  const c = (d.cast || []).slice(0, n);
+  if (!c.length) return '';
+  return `<div class="lbl2">Top cast</div><div class="cast">${c.map(([name, ch, pp]) => `<div class="cm"><div class="ci">${img(pp, 'w185', initials(name))}</div><div style="min-width:0"><div class="cn">${esc(name)}</div><div class="cr">${ch ? esc(ch) : '&nbsp;'}</div></div></div>`).join('')}</div>`;
 }
 function servicesOf(d){
   const set = new Set();
@@ -481,19 +607,49 @@ function servicesOf(d){
 }
 
 /* ====== taste model ====== */
-function entries(p, s){ return Object.entries(S.people[p]).filter(([,e]) => !s || e.s===s).map(([id,e]) => Object.assign({id:+id}, e)); }
+/* entries(p,'like') includes loved movies; pass exact to get only one kind */
+function entries(p, s, exact){ return Object.entries(S.people[p]).filter(([,e]) => !s || e.s===s || (!exact && s==='like' && e.s==='love')).map(([id,e]) => Object.assign({id:+id}, e)); }
 function profile(p){
-  const likes = entries(p,'like'), dis = entries(p,'dislike'), cnt = {};
-  likes.forEach(e => (e.g||[]).forEach(g => cnt[g] = (cnt[g]||0) + 1));
-  dis.forEach(e => (e.g||[]).forEach(g => cnt[g] = (cnt[g]||0) - .6));
-  const n = Math.max(likes.length, 1), g = {};
+  const likes = entries(p,'like'), dis = entries(p,'dislike'), cnt = {}, langs = {};
+  let w = 0;
+  likes.forEach(e => {
+    const k = e.s === 'love' ? 2 : 1; w += k;
+    (e.g||[]).forEach(g => cnt[g] = (cnt[g]||0) + k);
+    const l = e.l || 'en'; langs[l] = (langs[l]||0) + 1;
+  });
+  dis.forEach(e => (e.g||[]).forEach(g => cnt[g] = (cnt[g]||0) - .7));
+  const n = Math.max(w, 1), g = {};
   for (const k in cnt) g[k] = Math.max(-1, Math.min(1, cnt[k]/n));
-  return {g, n:likes.length};
+  const yrs = likes.map(e => +e.y).filter(Boolean).sort((a,b) => a-b);
+  return {g, n:likes.length, langs, oldY: yrs.length >= 5 ? yrs[Math.floor(yrs.length*.1)] : 0};
 }
 function aff(prof, genres){
   if (!genres || !genres.length || !prof.n) return 0;
   return genres.reduce((s,g) => s + (prof.g[g]||0), 0) / genres.length;
 }
+/* quality: a rating weighted by how many people voted, so 9.0 from 40 votes doesn't beat 8.0 from 20,000 */
+function qual(m){ const v = m.vc || 0, wr = (v*(m.va||0) + 500*6.4)/(v + 500); return (wr - 6.7)*.5 + Math.min(Math.log10(v + 1)/4, 1)*.15; }
+/* things that make a suggestion feel random for this person: a genre they never watch (or dislike),
+   subtitles when they only like English-language movies, or much older than anything they like */
+const POLAR = [27, 16, 99, 10751, 10402, 37, 10752];
+function penalty(prof, m){
+  if (prof.n < 3) return 0;
+  let x = 0;
+  for (const g of m.g || []) {
+    const v = prof.g[g] || 0;
+    if (v < -.25) x += .5;
+    else if (POLAR.includes(g) && v <= 0) x += .4;
+  }
+  const l = m.l || 'en';
+  if (l !== 'en' && !prof.langs[l]) x += Object.keys(prof.langs).some(k => k !== 'en') ? .2 : .5;
+  const y = +m.y;
+  if (prof.oldY && y && y < prof.oldY - 8) x += Math.min(.6, (prof.oldY - 8 - y)/25);
+  return Math.min(x, 1.4);
+}
+/* one person's score: close to movies they liked (with diminishing returns), their genres, quality, minus red flags */
+function pScore(prof, m, rs, bad){ return 1.6*(1 - Math.exp(-.9*rs)) + aff(prof, m.g) + qual(m) - 1.2*bad - penalty(prof, m); }
+/* both of us: the person it suits less counts most */
+const bothScore = (sa, sb, shared) => .65*Math.min(sa, sb) + .35*Math.max(sa, sb) + (shared ? .35 : 0);
 function topGenres(persons, profs){
   const sc = {};
   for (const g in GENRES) {
@@ -505,7 +661,8 @@ function topGenres(persons, profs){
 function setStatus(p, m, s){
   const id = m.id;
   if (!s) { delete S.people[p][id]; return; }
-  S.people[p][id] = {s, t:now(), ti:m.ti || m.title, y:m.y || (m.release_date||'').slice(0,4), p:m.p ?? m.poster_path ?? null, g:m.g || m.genre_ids || []};
+  S.people[p][id] = {s, t:now(), ti:m.ti || m.title, y:m.y || (m.release_date||'').slice(0,4), p:m.p ?? m.poster_path ?? null, g:m.g || m.genre_ids || [],
+    l:m.l || m.original_language || (DET[id] && DET[id].d.l) || ''};
 }
 const fitPct = s => Math.round(50 + 46*Math.tanh((s - .6)*.6));
 
@@ -545,6 +702,7 @@ async function buildDeck(){
     const excl = new Set();
     persons.forEach(p => Object.keys(S.people[p]).forEach(id => excl.add(+id)));
     pendingIds().forEach(id => excl.add(id));
+    Object.keys(S.saved).forEach(id => excl.add(+id));
     for (const [id, until] of Object.entries(S.skipped)) { if (until > now()) excl.add(+id); else delete S.skipped[id]; }
     const cand = new Map();
     const add = m => {
@@ -556,8 +714,12 @@ async function buildDeck(){
     const jobs = [];
     for (const p of persons) {
       const likes = entries(p,'like').sort((x,y) => y.t - x.t);
-      const pick = likes.slice(0,7).concat(shuffle(likes.slice(7)).slice(0,6));
-      for (const L of pick) jobs.push(api(`/movie/${L.id}/recommendations`).then(r => (r.results||[]).forEach((m,i) => { const c = add(m); if (c) c.rec[p].push({id:L.id, ti:L.ti, w:1 - i/25}); })).catch(e => { if (e.code==='badkey') throw e; }));
+      const loves = likes.filter(e => e.s === 'love').slice(0, 8), rest = likes.filter(e => e.s !== 'love');
+      const pick = loves.concat(rest.slice(0,7), shuffle(rest.slice(7)).slice(0,6));
+      for (const L of pick) {
+        const k = L.s === 'love' ? 1.7 : 1;
+        jobs.push(api(`/movie/${L.id}/recommendations`).then(r => (r.results||[]).forEach((m,i) => { const c = add(m); if (c) c.rec[p].push({id:L.id, ti:L.ti, w:k*(1 - i/25)}); })).catch(e => { if (e.code==='badkey') throw e; }));
+      }
       const dis = entries(p,'dislike').sort((x,y) => y.t - x.t).slice(0,4);
       for (const L of dis) jobs.push(api(`/movie/${L.id}/recommendations`).then(r => (r.results||[]).forEach((m,i) => { const c = add(m); if (c) c.bad[p] += .5*(1 - i/25); })).catch(e => { if (e.code==='badkey') throw e; }));
     }
@@ -579,29 +741,30 @@ async function buildDeck(){
     if (bad) throw bad.reason;
     if (!cand.size && res.some(r => r.status==='rejected')) throw res.find(r => r.status==='rejected').reason;
 
-    const likedBoth = id => S.people.a[id] && S.people.a[id].s==='like' && S.people.b[id] && S.people.b[id].s==='like';
+    const likedBoth = id => S.people.a[id] && LIKE(S.people.a[id].s) && S.people.b[id] && LIKE(S.people.b[id].s);
     const scored = [];
     for (const c of cand.values()) {
       const m = c.m, yr = +m.y;
       if (dr && (!yr || yr < dr[0] || yr > dr[1])) continue;
       if (gtest && !gtest(m.g)) continue;
-      if (m.vc < 40) continue;
-      const q = (m.va - 6.8)*.18 + Math.min(Math.log10(m.vc + 1)/4, 1)*.25 + (c.disc ? .05 : 0);
+      if (m.vc < 150 || m.va < 5.8) continue;
       c.s = {};
-      for (const p of P) {
-        const rs = c.rec[p].reduce((s,r) => s + r.w, 0);
-        c.s[p] = 1.3*Math.min(rs, 2.5) + aff(profs[p], m.g) + q - 1.2*c.bad[p];
-      }
-      if (mode === 'both') {
-        const sa = c.s.a, sb = c.s.b;
-        c.score = .7*Math.min(sa,sb) + .3*Math.max(sa,sb) + (c.rec.a.length && c.rec.b.length ? .6 : 0)
-          + ([...c.rec.a, ...c.rec.b].some(r => likedBoth(r.id)) ? .3 : 0);
-      } else c.score = c.s[mode];
-      c.score += Math.random()*.12;
+      for (const p of P) c.s[p] = pScore(profs[p], m, c.rec[p].reduce((s,r) => s + r.w, 0), c.bad[p]) + (c.disc ? .05 : 0);
+      if (mode === 'both') c.score = bothScore(c.s.a, c.s.b, c.rec.a.length && c.rec.b.length) + ([...c.rec.a, ...c.rec.b].some(r => likedBoth(r.id)) ? .25 : 0);
+      else c.score = c.s[mode];
+      c.score += Math.min(Math.log10((m.po||0) + 1)/3, 1)*.12 + Math.random()*.1;
       scored.push(c);
     }
     scored.sort((x,y) => y.score - x.score);
-    queue = scored;
+    /* mix it up: don't show five in a row that all come from the same liked movie */
+    const seedOf = c => { const r = [...(mode === 'b' ? [] : c.rec.a), ...(mode === 'a' ? [] : c.rec.b)].sort((x,y) => y.w - x.w)[0]; return r ? r.id : 'g' + (c.m.g[0] || 0); };
+    const used = {}, mixed = [];
+    while (scored.length) {
+      let bi = 0, bv = -1e9;
+      for (let i = 0; i < Math.min(scored.length, 15); i++) { const v = scored[i].score - .3*(used[seedOf(scored[i])] || 0); if (v > bv) { bv = v; bi = i; } }
+      const c = scored.splice(bi, 1)[0], k = seedOf(c); used[k] = (used[k] || 0) + 1; mixed.push(c);
+    }
+    queue = mixed;
     deckCtx = {mode, persons, profs, gset, gtest, maxRt, pids};
     await fillDeck(token, 6);
   } catch(e) {
@@ -643,10 +806,12 @@ function reasonFor(c){
   const mode = deckCtx ? deckCtx.mode : S.mode;
   const top = arr => arr.slice().sort((x,y) => y.w - x.w);
   const gname = gs => gs.map(g => GENRES[g]).filter(Boolean);
+  const vb = (p, id) => (S.people[p][id] || {}).s === 'love' ? 'loved' : 'liked';
+  const vb2 = id => vb('a', id) === 'loved' && vb('b', id) === 'loved' ? 'loved' : 'liked';
   if (mode !== 'both') {
     const r = top(c.rec[mode]);
-    if (r.length >= 2) return `Because you liked ${r[0].ti} and ${r[1].ti}`;
-    if (r.length) return `Because you liked ${r[0].ti}`;
+    if (r.length >= 2) { const v0 = vb(mode, r[0].id), v1 = vb(mode, r[1].id); return v0 === v1 ? `Because you ${v0} ${r[0].ti} and ${r[1].ti}` : `Because you ${v0} ${r[0].ti} and ${v1} ${r[1].ti}`; }
+    if (r.length) return `Because you ${vb(mode, r[0].id)} ${r[0].ti}`;
     const prof = deckCtx.profs[mode];
     const gs = c.d.g.filter(g => (prof.g[g]||0) > .2).sort((x,y) => prof.g[y]-prof.g[x]);
     if (gs.length) return `Fits your love of ${gname(gs.slice(0,2)).join(' & ')}`;
@@ -654,19 +819,19 @@ function reasonFor(c){
   }
   const ra = top(c.rec.a), rb = top(c.rec.b);
   const all = top([...ra, ...rb]);
-  const both = all.find(r => S.people.a[r.id] && S.people.a[r.id].s==='like' && S.people.b[r.id] && S.people.b[r.id].s==='like');
-  if (both && (both.w >= all[0].w*.75 || both.id === (ra[0]||{}).id || both.id === (rb[0]||{}).id)) return `Because you both liked ${both.ti}`;
+  const both = all.find(r => S.people.a[r.id] && LIKE(S.people.a[r.id].s) && S.people.b[r.id] && LIKE(S.people.b[r.id].s));
+  if (both && (both.w >= all[0].w*.75 || both.id === (ra[0]||{}).id || both.id === (rb[0]||{}).id)) return `Because you both ${vb2(both.id)} ${both.ti}`;
   if (ra.length && rb.length) {
     const rb2 = rb.find(r => r.id !== ra[0].id) || rb[0];
-    if (rb2.id === ra[0].id) return `Because you both liked ${ra[0].ti}`;
-    return `Because ${subj('a')} liked ${ra[0].ti} and ${subj('b')} liked ${rb2.ti}`;
+    if (rb2.id === ra[0].id) return `Because you both ${vb2(ra[0].id)} ${ra[0].ti}`;
+    return `Because ${subj('a')} ${vb('a', ra[0].id)} ${ra[0].ti} and ${subj('b')} ${vb('b', rb2.id)} ${rb2.ti}`;
   }
   const pa = deckCtx.profs.a, pb = deckCtx.profs.b;
   const shared = c.d.g.filter(g => (pa.g[g]||0) > .15 && (pb.g[g]||0) > .15);
   const one = ra.length ? ['a', ra[0], 'b'] : rb.length ? ['b', rb[0], 'a'] : null;
   if (one) {
     const o = one[2], og = c.d.g.filter(g => (deckCtx.profs[o].g[g]||0) > .15);
-    return `Because ${subj(one[0])} liked ${one[1].ti}` + (og.length ? ` and ${subj(o)} enjoys ${gname(og.slice(0,1))[0]}` : '');
+    return `Because ${subj(one[0])} ${vb(one[0], one[1].id)} ${one[1].ti}` + (og.length ? ` and ${subj(o)} enjoys ${gname(og.slice(0,1))[0]}` : '');
   }
   if (shared.length) return `You both enjoy ${gname(shared.slice(0,2)).join(' & ')}`;
   return `Highly rated (★ ${c.d.va.toFixed(1)}) and on ${SVC[c.svcs[0]].n}`;
@@ -709,7 +874,7 @@ function pendingHTML(h){
       ${svcs.length ? `<div class="streams" style="margin-top:6px">${svcs.map(k => `<span class="svc" style="--c:${SVC[k].c};--f:${SVC[k].f||'#fff'}">${esc(SVC[k].n)}</span>`).join('')}</div>` : ''}</div></div>
     <p class="small muted" style="margin:10px 0 2px">${fresh ? 'After the movie, tap how each of you liked it. It goes into Our movies and improves the next picks.' : 'Your ratings go into Our movies and improve the next picks.'}</p>
     ${order.map(p => `<div class="whorow"><b>${esc(nm(p))}</b><div class="rb" style="margin:0">
-      <button data-pr="${p}" data-s="like" class="${h.r[p]==='like'?'on':''}">👍 Liked it</button><button data-pr="${p}" data-s="dislike" class="${h.r[p]==='dislike'?'on':''}">👎 Didn't</button>
+      <button data-pr="${p}" data-s="love" class="${h.r[p]==='love'?'on':''}" aria-label="Loved it">👍👍 Loved</button><button data-pr="${p}" data-s="like" class="${h.r[p]==='like'?'on':''}">👍 Liked</button><button data-pr="${p}" data-s="dislike" class="${h.r[p]==='dislike'?'on':''}">👎 Didn't</button>
       ${need.includes(p) ? '' : '<span class="small muted" style="align-self:center">if watched</span>'}</div></div>`).join('')}
     <div class="row wrap" style="margin-top:8px"><button class="btn small" data-pwhere>📺 Where to watch</button><button class="btn small ghost" data-pskip>We didn't watch it</button></div></div>`;
 }
@@ -727,7 +892,8 @@ function renderPick(){
   const el = $('#scr-pick');
   const modes = [['a', `For ${nm('a')}`, 'ma'], ['b', `For ${nm('b')}`, 'mb'], ['both', 'Both of us', 'mboth']];
   const fs = filterSummary();
-  let h = `<div class="findrow"><button class="searchbar" id="pSearch" aria-label="Search any movie">🔍 <span>Search any movie…</span></button><button class="btn popbtn" id="pPop" title="Most popular movies right now (T)">🔥 Popular</button></div>`;
+  const ns = Object.keys(S.saved).length;
+  let h = `<div class="findrow"><button class="searchbar" id="pSearch" aria-label="Search any movie">🔍 <span>Search any movie…</span></button><button class="btn popbtn" id="pPop" title="Most popular movies right now (T)">🔥 Popular</button>${ns ? `<button class="btn savedbtn" id="pSaved" title="Saved for later" aria-label="Saved for later: ${ns}">🔖 ${ns}</button>` : ''}</div>`;
   h += pendingPicks().map(pendingHTML).join('');
   h += `<div class="seg" role="tablist" aria-label="Who is it for">${modes.map(([k,l,c]) => `<button role="tab" class="${c} ${S.mode===k?'on':''}" data-mode="${k}" aria-selected="${S.mode===k}">${esc(l)}</button>`).join('')}</div>
   <div class="filterbar"><button class="btn small" id="fBtn">⚙︎ Filters${fs.length ? ' · ' + fs.length : ''}</button>
@@ -766,7 +932,7 @@ function emptyHTML(){
    ${deckIdx > 0 ? '<button class="btn" data-act="back">‹ Back</button>' : ''}
    <button class="btn primary" id="${skipped ? 'restart' : 'retry'}">↺ Start over</button></div></div>`;
 }
-const metaHTML = d => [d.y, fmtRt(d.rt), d.cert ? `<span class="cert">${esc(d.cert)}</span>` : '', d.va ? `<span class="star">★</span> ${d.va.toFixed(1)}<span class="muted small"> (${d.vc>=1000 ? (d.vc/1000).toFixed(1)+'k' : d.vc})</span>` : ''].filter(Boolean).join(' · ');
+const metaHTML = d => [d.y, fmtRt(d.rt), d.cert ? `<span class="cert">${esc(d.cert)}</span>` : '', d.l && d.l !== 'en' ? '🗣 ' + esc(langName(d.l)) : '', d.va ? `<span class="star">★</span> ${d.va.toFixed(1)}<span class="muted small"> (${d.vc>=1000 ? (d.vc/1000).toFixed(1)+'k' : d.vc})</span>` : ''].filter(Boolean).join(' · ');
 const svcChips = svcs => svcs.map(k => `<span class="svc" style="--c:${SVC[k].c};--f:${SVC[k].f||'#fff'}">${esc(SVC[k].n)}</span>`).join('');
 function movieHTML(c){
   const d = c.d, mode = deckCtx.mode;
@@ -776,17 +942,21 @@ function movieHTML(c){
   return `<div class="deckpos" style="margin-top:4px"><span>Suggestion ${deckIdx + 1} of ${deck.length}${queue.length ? '+' : ''} · swipe for more</span><button class="btn small ghost" id="retry">🔀 Shuffle</button></div>
   <article class="movie" id="card" style="margin-top:6px" aria-label="${esc(d.ti)}">
    ${d.p ? `<div class="blur" style="background-image:url('${IMG}w185${esc(d.p)}')"></div>` : ''}
-   <div class="mtop"><div class="poster">${img(d.p,'w342',d.ti)}</div>
+   <div class="mtop"><div class="poster">${img(d.p,'w342',d.ti)}<button class="savebtn" data-act="save" aria-label="Save for later" title="Save for later (M)">🔖</button></div>
     <div class="minfo"><h2>${esc(d.ti)}</h2><div class="meta">${metaHTML(d)}</div>
+     ${d.tag ? `<div class="tagline">“${esc(d.tag)}”</div>` : ''}
      <div class="chips" style="gap:5px">${d.g.map(g => GENRES[g] ? `<span class="tag">${GENRES[g]}</span>` : '').join('')}</div>
      <div class="why">✨ ${esc(reasonFor(c))}</div>
      ${fit ? `<div class="fit">${fit}</div>` : ''}
+     ${d.rt ? `<div class="ends">⏱ Start now, done by ${endsAt(d.rt)}</div>` : ''}
     </div></div>
-   <div class="mbody"><p class="plot" id="plot" title="Tap to read more">${esc(d.ov || 'No plot summary available.')}</p>
+   <div class="mbody"><div class="scores" data-did="${d.id}">${scoresHTML(d, omCached(d))}</div>
+    <p class="plot" id="plot" title="Tap to read more">${esc(d.ov || 'No plot summary available.')}</p>
+    ${crewHTML(d)}${castHTML(d, 6)}
     <div class="streams"><span class="small muted">Streaming on</span>${svcChips(c.svcs)}</div></div>
   </article>
   <div class="actbar">
-   <div class="navrow"><button class="btn back" data-act="back" aria-label="Back" ${deckIdx ? '' : 'disabled'}>‹</button>
+   <div class="navrow"><button class="btn back" data-act="back" aria-label="Back" ${deckIdx ? '' : 'disabled'}>‹ Back</button>
     <button class="btn next" data-act="next">Next ›</button></div>
    <div class="row2b"><button class="btn watch" data-act="watch" aria-label="We'll watch this" title="We'll watch this (W)"><span class="e">🍿</span>We'll watch</button><button class="btn" data-act="seen"><span class="e">👁️</span>Seen it</button><button class="btn" data-act="no" title="Not interested: never suggest it again"><span class="e">🚫</span>No thanks</button><button class="btn" data-act="detail"><span class="e">ℹ️</span>More</button></div>
   </div>`;
@@ -795,6 +965,9 @@ function bindPick(){
   const el = $('#scr-pick');
   $('#pSearch', el).onclick = openSearch;
   $('#pPop', el).onclick = () => openPopular();
+  const sv = $('#pSaved', el); if (sv) sv.onclick = openSaved;
+  bindTrailer(el);
+  if (deck[deckIdx] && $('#card', el)) fillScores(deck[deckIdx].d);
   $$('[data-mode]', el).forEach(b => b.onclick = () => setMode(b.dataset.mode));
   const fb = $('#fBtn', el); if (fb) fb.onclick = openFilters;
   ['#fClear','#fClear2'].forEach(s => { const b = $(s, el); if (b) b.onclick = () => { S.filters = defaults().filters; save(); buildDeck(); }; });
@@ -851,8 +1024,8 @@ async function saveKey(v){
 }
 
 /* actions on the current card, with undo */
-function snapshot(){ return {s:JSON.stringify({people:S.people, skipped:S.skipped, history:S.history}), deck:deck.slice(), idx:deckIdx}; }
-function restore(sn){ const o = JSON.parse(sn.s); S.people = o.people; S.skipped = o.skipped; S.history = o.history; deck = sn.deck; deckIdx = sn.idx; save(); if (S.tab==='pick') renderPick(); else if (S.tab==='lists') renderLists(); }
+function snapshot(){ return {s:JSON.stringify({people:S.people, skipped:S.skipped, history:S.history, saved:S.saved}), deck:deck.slice(), idx:deckIdx}; }
+function restore(sn){ const o = JSON.parse(sn.s); S.people = o.people; S.skipped = o.skipped; S.history = o.history; S.saved = o.saved || {}; deck = sn.deck; deckIdx = sn.idx; save(); if (S.tab==='pick') renderPick(); else if (S.tab==='lists') renderLists(); }
 function removeCurrent(){ deck.splice(deckIdx, 1); if (deckIdx > deck.length) deckIdx = deck.length; }
 function act(a){
   if (a === 'back') {
@@ -868,35 +1041,35 @@ function act(a){
     const sn = snapshot();
     persons.forEach(p => setStatus(p, m, 'no')); removeCurrent(); save(); renderPick();
     toast(`Won't suggest ${m.ti} again`, () => restore(sn));
+  } else if (a === 'save') {
+    const sn = snapshot();
+    S.saved[m.id] = {t:now(), ti:m.ti, y:m.y, p:m.p, g:m.g, l:m.l || ''};
+    removeCurrent(); save(); renderPick();
+    toast(`Saved ${m.ti} for later`, () => restore(sn));
   } else if (a === 'seen') openSeen(c);
   else if (a === 'watch') chooseTonight(m, c.svcs, deckCtx.mode);
   else if (a === 'detail') openDetail(m.id);
 }
 function openSeen(c){
   const m = c.d, persons = personsOf(deckCtx.mode);
-  if (persons.length === 1) {
-    const p = persons[0];
-    openSheet(`<div class="grab"></div><h2>${esc(m.ti)}</h2><p class="muted">${esc(nm(p))}, did you like it?</p>
-      <div class="row3" style="margin-top:14px"><button class="btn" data-s="like"><span class="e">👍</span>Liked it</button><button class="btn" data-s="dislike"><span class="e">👎</span>Didn't</button><button class="btn" data-s="seen"><span class="e">😐</span>Just seen</button></div>
-      <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Cancel</button></div>`, sh => {
-      $$('[data-s]', sh).forEach(b => b.onclick = () => { const sn = snapshot(); setStatus(p, m, b.dataset.s); removeCurrent(); save(); closeSheet(); renderPick(); toast(`Saved ${m.ti} to ${nm(p)}'s list`, () => restore(sn)); });
-    });
-    return;
-  }
-  const sel = {a:'seen', b:'seen'};
-  const opts = [['like','👍'],['dislike','👎'],['seen','👁️ Seen'],['', 'Not seen']];
-  openSheet(`<div class="grab"></div><h2>${esc(m.ti)}</h2><p class="muted">Who has seen it, and did you like it?</p>
-    ${P.map(p => `<div class="whorow"><b>${esc(nm(p))}</b><div class="rb" style="margin:0">${opts.map(([s,l]) => `<button data-p="${p}" data-s="${s||'none'}" class="${sel[p]===s?'on':''}">${l}</button>`).join('')}</div></div>`).join('')}
+  const sel = {a: persons.includes('a') ? 'seen' : '', b: persons.includes('b') ? 'seen' : ''};
+  const opts = [['love','👍👍','Loved it'],['like','👍','Liked it'],['dislike','👎',"Didn't like it"],['seen','👁️','Seen, no opinion'],['', 'Not seen','Not seen']];
+  const commit = vals => {
+    const sn = snapshot(); P.forEach(p => { if (vals[p]) setStatus(p, m, vals[p]); });
+    removeCurrent(); save(); closeSheet(); renderPick(); toast(`Saved ${m.ti}`, () => restore(sn));
+  };
+  openSheet(`<div class="grab"></div><h2>${esc(m.ti)}</h2><p class="muted" style="margin:0">Watched it together? One tap:</p>
+    <div class="quick"><button class="btn" data-q="love">👍👍 Both loved it</button><button class="btn" data-q="like">👍 Both liked it</button></div>
+    <p class="muted small" style="margin:14px 0 0">Or say how each of you felt:</p>
+    ${P.map(p => `<div class="whorow tight"><b>${esc(nm(p))}</b><div class="rb tight" style="margin:0">${opts.map(([s,l,al]) => `<button data-p="${p}" data-s="${s||'none'}" class="${sel[p]===s?'on':''}" aria-label="${esc(nm(p))}: ${al}">${l}</button>`).join('')}</div></div>`).join('')}
+    <p class="small muted">👍👍 means you really loved it. Loved movies count extra when the app picks movies for you.</p>
     <div class="sheetfoot"><button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="seenSave">Save</button></div>`, sh => {
+    $$('[data-q]', sh).forEach(b => b.onclick = () => commit({a:b.dataset.q, b:b.dataset.q}));
     $$('[data-p]', sh).forEach(b => b.onclick = () => {
       sel[b.dataset.p] = b.dataset.s === 'none' ? '' : b.dataset.s;
       $$(`[data-p="${b.dataset.p}"]`, sh).forEach(x => x.classList.toggle('on', x === b));
     });
-    $('#seenSave', sh).onclick = () => {
-      if (!sel.a && !sel.b) { closeSheet(); return; }
-      const sn = snapshot(); P.forEach(p => { if (sel[p]) setStatus(p, m, sel[p]); });
-      removeCurrent(); save(); closeSheet(); renderPick(); toast(`Saved ${m.ti}`, () => restore(sn));
-    };
+    $('#seenSave', sh).onclick = () => { if (!sel.a && !sel.b) { closeSheet(); return; } commit(sel); };
   });
 }
 
@@ -904,6 +1077,7 @@ function openSeen(c){
 function chooseTonight(m, svcs, mode){
   const sn = snapshot();
   S.history = S.history.filter(h => !(h.id === m.id && !h.done));
+  delete S.saved[m.id];
   const h = {id:m.id, ti:m.ti, y:m.y, p:m.p, g:m.g, rt:m.rt||0, t:now(), mode, svcs:svcs.slice(), link:m.link||'', r:{}};
   S.history.push(h);
   if (S.history.length > 100) S.history = S.history.slice(-100);
@@ -954,7 +1128,7 @@ async function doSearch(){
   drawSearch();
 }
 function badges(id){
-  return P.map(p => { const e = S.people[p][id]; return e ? `<span class="tag">${esc(nm(p))} ${({like:'👍', dislike:'👎', seen:'👁️', no:'🚫'})[e.s]}</span>` : ''; }).join(' ');
+  return P.map(p => { const e = S.people[p][id]; return e ? `<span class="tag">${esc(nm(p))} ${ICON[e.s] || ''}</span>` : ''; }).join(' ');
 }
 function drawSearch(){
   const box = $('#sres'); if (!box) return;
@@ -967,29 +1141,38 @@ function drawSearch(){
 }
 /* score any movie the same way the deck does, using TMDB recommendations as the similarity signal */
 async function scoreMovie(d){
-  let recs = [];
-  try { recs = ((await api(`/movie/${d.id}/recommendations`)).results || []).map((m,i) => ({id:m.id, w:1 - i/25})); } catch(e) {}
+  let res = [];
+  try { res = (await api(`/movie/${d.id}/recommendations`)).results || []; } catch(e) {}
+  const recs = res.map((m,i) => ({id:m.id, w:1 - i/25}));
   const profs = {a:profile('a'), b:profile('b')};
-  const q = (d.va - 6.8)*.18 + Math.min(Math.log10((d.vc||0) + 1)/4, 1)*.25;
-  const out = {s:{}, sim:{a:[], b:[]}, profs};
+  const out = {s:{}, sim:{a:[], b:[]}, profs, more:res.filter(m => !m.adult).slice(0, 15).map(lite)};
   for (const p of P) {
     let rs = 0, bad = 0;
-    for (const r of recs) { const e = S.people[p][r.id]; if (!e) continue; if (e.s === 'like') { rs += r.w; out.sim[p].push({ti:e.ti, w:r.w, id:r.id}); } else if (e.s === 'dislike') bad += .5*r.w; }
-    out.s[p] = 1.3*Math.min(rs, 2.5) + aff(profs[p], d.g) + q - 1.2*bad;
+    for (const r of recs) {
+      const e = S.people[p][r.id]; if (!e) continue;
+      if (LIKE(e.s)) { const w = r.w*(e.s === 'love' ? 1.7 : 1); rs += w; out.sim[p].push({ti:e.ti, w, id:r.id, love:e.s === 'love'}); }
+      else if (e.s === 'dislike') bad += .5*r.w;
+    }
+    out.s[p] = pScore(profs[p], d, rs, bad);
     out.sim[p].sort((x,y) => y.w - x.w);
   }
-  out.both = Math.min(Math.max(out.s.a, out.s.b), .7*Math.min(out.s.a, out.s.b) + .3*Math.max(out.s.a, out.s.b) + (out.sim.a.length && out.sim.b.length ? .6 : 0));
+  out.both = Math.min(Math.max(out.s.a, out.s.b), bothScore(out.s.a, out.s.b, out.sim.a.length && out.sim.b.length));
+  const v = x => x.love ? 'loved' : 'liked';
   const both = out.sim.a.find(x => out.sim.b.some(y => y.id === x.id));
-  out.why = both ? `Similar to ${both.ti}, which you both liked`
-    : out.sim.a.length && out.sim.b.length ? `Similar to ${out.sim.a[0].ti} (${subj('a')} liked it) and ${out.sim.b[0].ti} (${subj('b')} liked it)`
-    : out.sim.a.length ? `Similar to ${out.sim.a[0].ti}, which ${subj('a')} liked`
-    : out.sim.b.length ? `Similar to ${out.sim.b[0].ti}, which ${subj('b')} liked`
+  out.why = both ? `Similar to ${both.ti}, which you both ${both.love && out.sim.b.find(y => y.id === both.id).love ? 'loved' : 'liked'}`
+    : out.sim.a.length && out.sim.b.length ? `Similar to ${out.sim.a[0].ti} (${subj('a')} ${v(out.sim.a[0])} it) and ${out.sim.b[0].ti} (${subj('b')} ${v(out.sim.b[0])} it)`
+    : out.sim.a.length ? `Similar to ${out.sim.a[0].ti}, which ${subj('a')} ${v(out.sim.a[0])}`
+    : out.sim.b.length ? `Similar to ${out.sim.b[0].ti}, which ${subj('b')} ${v(out.sim.b[0])}`
     : 'Based on the genres each of you likes';
   return out;
 }
-async function openDetail(id, from){
-  const backFn = from === 'pop' ? () => openPopular(true) : openSearch;
-  const back = from ? `<button class="btn small ghost" id="dBack">‹ ${from === 'pop' ? 'Most popular' : 'Results'}</button>` : '';
+/* stack: the movies opened before this one through "More like this", for the Back button */
+async function openDetail(id, from, stack){
+  stack = stack || [];
+  const labels = {pop:'Most popular', saved:'Saved', search:'Results'};
+  const backFn = stack.length ? () => { const pv = stack[stack.length - 1]; openDetail(pv.id, pv.from, stack.slice(0, -1)); }
+    : from === 'pop' ? () => openPopular(true) : from === 'saved' ? openSaved : from ? openSearch : null;
+  const back = backFn ? `<button class="btn small ghost" id="dBack">‹ ${stack.length ? 'Back' : labels[from] || 'Back'}</button>` : '';
   openSheet(`<div class="grab"></div>${back}<p style="text-align:center;margin:40px 0"><span class="spinner"></span></p>`, sh => { const b = $('#dBack', sh); if (b) b.onclick = backFn; });
   let d, sc;
   try { d = await getDetails(id); sc = await scoreMovie(d); }
@@ -999,38 +1182,81 @@ async function openDetail(id, from){
   const others = [...new Set((d.provs||[]).map(([pid,name]) => { const k = (PROV && PROV[pid]) || svcFor(name); return k && S.services[k] ? null : name; }).filter(Boolean))];
   const box = (cls, label, s, ok) => `<div class="fitbox ${cls}"><b>${ok ? fitPct(s) + '%' : '–'}</b>${esc(label)}</div>`;
   const okA = sc.profs.a.n >= 2, okB = sc.profs.b.n >= 2;
+  const more = sc.more.filter(m => m.id !== d.id).slice(0, 12);
   const draw = () => `<div class="grab"></div>${back}
     <div class="dtop" style="margin-top:6px"><div class="poster">${img(d.p,'w342',d.ti)}</div><div class="minfo"><h2>${esc(d.ti)}</h2><div class="meta">${metaHTML(d)}</div>
-      <div class="chips" style="gap:5px">${d.g.map(g => GENRES[g] ? `<span class="tag">${GENRES[g]}</span>` : '').join('')}</div></div></div>
+      ${d.tag ? `<div class="tagline">“${esc(d.tag)}”</div>` : ''}
+      <div class="chips" style="gap:5px">${d.g.map(g => GENRES[g] ? `<span class="tag">${GENRES[g]}</span>` : '').join('')}</div>
+      ${d.rt ? `<div class="ends">⏱ Start now, done by ${endsAt(d.rt)}</div>` : ''}</div></div>
+    <div class="scores" data-did="${d.id}" style="margin-top:14px">${scoresHTML(d, omCached(d))}</div>
+    <div id="dvid"></div>
+    <p class="plot open" style="cursor:auto;margin-top:2px">${esc(d.ov || 'No plot summary available.')}</p>
+    ${crewHTML(d)}${castHTML(d, 10)}
+    ${d.col ? `<p class="small muted" style="margin-top:-4px">Part of ${esc(d.col)}.</p>` : ''}
+    ${!S.omdb ? '<p class="small muted">Tip: add a free OMDb key in Settings to see Rotten Tomatoes and IMDb scores here.</p>' : ''}
     <h4>How well it fits</h4>
     <div class="fitgrid">${box('fa', nm('a'), sc.s.a, okA)}${box('fb', nm('b'), sc.s.b, okB)}${box('fboth', 'Both', sc.both, okA && okB)}</div>
     <div class="why">✨ ${esc(sc.why)}</div>
     ${!okA || !okB ? `<p class="small muted">Add a few more liked movies for ${esc([!okA && nm('a'), !okB && nm('b')].filter(Boolean).join(' and '))} to get a fit score.</p>` : ''}
-    <p class="plot" style="margin-top:12px" id="dplot">${esc(d.ov || 'No plot summary available.')}</p>
     <h4>Where to watch</h4>
     ${svcs.length ? `<div class="streams">${svcChips(svcs)}</div>` : `<p class="small muted" style="margin:0">Not streaming on your services right now.</p>`}
     ${others.length ? `<p class="small muted">${svcs.length ? 'Also on' : 'On other services'}: ${esc(others.slice(0,5).join(', '))}</p>` : ''}
     <button class="btn primary" style="width:100%;margin-top:14px;min-height:56px" id="dTonight">🍿 We'll watch this tonight</button>
+    <button class="btn" style="width:100%;margin-top:8px" id="dSave" aria-pressed="${!!S.saved[d.id]}">${S.saved[d.id] ? '🔖 Saved for later ✓' : '🔖 Save for later'}</button>
     <h4>Add to our lists</h4>
-    ${P.map(p => { const cur = S.people[p][d.id] && S.people[p][d.id].s; return `<div class="whorow"><b>${esc(nm(p))}</b><div class="rb" style="margin:0">${[['like','👍 Liked'],['dislike',"👎 Didn't"],['seen','👁️ Seen']].map(([s,l]) => `<button data-dp="${p}" data-s="${s}" class="${cur===s?'on':''}" aria-pressed="${cur===s}">${l}</button>`).join('')}</div></div>`; }).join('')}
-    <button class="btn" style="width:100%;margin-top:6px" id="dBoth">👍 We both liked it</button>
+    ${P.map(p => { const cur = S.people[p][d.id] && S.people[p][d.id].s; return `<div class="whorow"><b>${esc(nm(p))}</b><div class="rb" style="margin:0">${[['love','👍👍 Loved'],['like','👍 Liked'],['dislike',"👎 Didn't"],['seen','👁️ Seen']].map(([s,l]) => `<button data-dp="${p}" data-s="${s}" class="${cur===s?'on':''}" aria-pressed="${cur===s}">${l}</button>`).join('')}</div></div>`; }).join('')}
+    <div class="quick"><button class="btn" id="dBothLove">👍👍 Both loved it</button><button class="btn" id="dBoth">👍 Both liked it</button></div>
+    ${more.length ? `<h4>More like this</h4><div class="mlt">${more.map(m => `<button data-more="${m.id}" aria-label="${esc(m.ti)}"><div class="mp">${img(m.p,'w185',m.ti)}</div><div class="mt">${esc(m.ti)}</div></button>`).join('')}</div>` : ''}
     <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Close</button></div>`;
   const bind = sh => {
     const b = $('#dBack', sh); if (b) b.onclick = backFn;
-    $('#dplot', sh).onclick = e => e.target.classList.toggle('open');
     $('#dTonight', sh).onclick = () => chooseTonight(d, svcs, S.mode);
+    $('#dSave', sh).onclick = () => {
+      const on = !S.saved[d.id];
+      if (on) S.saved[d.id] = {t:now(), ti:d.ti, y:d.y, p:d.p, g:d.g, l:d.l || ''}; else delete S.saved[d.id];
+      save(); markStale(); redraw(); toast(on ? `Saved ${d.ti} for later` : `Removed ${d.ti} from Saved`);
+      if (S.tab === 'pick') renderPick();
+    };
     $$('[data-dp]', sh).forEach(x => x.onclick = () => { const p = x.dataset.dp, cur = S.people[p][d.id] && S.people[p][d.id].s; setStatus(p, d, cur === x.dataset.s ? '' : x.dataset.s); save(); markStale(); redraw(); toast(cur === x.dataset.s ? `Removed from ${nm(p)}'s list` : `Saved to ${nm(p)}'s list`); });
     $('#dBoth', sh).onclick = () => { P.forEach(p => setStatus(p, d, 'like')); save(); markStale(); redraw(); toast(`Saved to both lists`); };
+    $('#dBothLove', sh).onclick = () => { P.forEach(p => setStatus(p, d, 'love')); save(); markStale(); redraw(); toast(`👍👍 Saved to both lists as loved`); };
+    $$('[data-more]', sh).forEach(x => x.onclick = () => openDetail(+x.dataset.more, from, stack.concat({id:d.id, from})));
+    bindTrailer(sh);
     $$('[data-close]', sh).forEach(x => x.onclick = closeSheet);
   };
   const redraw = () => { const sh = $('#sheet'), st = sh.scrollTop; sh.innerHTML = draw(); bind(sh); sh.scrollTop = st; };
   redraw();
+  fillScores(d);
 }
 
-/* most popular: the top 100 right now, on your services, on one service, or everywhere */
+/* saved for later: a shortlist to compare before choosing */
+function openSaved(){
+  const list = Object.entries(S.saved).map(([id, e]) => Object.assign({id:+id}, e)).sort((x,y) => y.t - x.t);
+  openSheet(`<div class="grab"></div><h2>🔖 Saved for later</h2><p class="small muted" style="margin:4px 0 12px">Movies you put aside while picking. Compare them here, then choose one.</p>
+    <div id="svres">${list.length ? list.map(m => `<div class="srow"><button class="th" data-sopen="${m.id}" aria-label="${esc(m.ti)}">${img(m.p,'w92',m.ti)}</button>
+      <button class="go" data-sopen="${m.id}"><div class="tt" style="font-weight:700;line-height:1.2">${esc(m.ti)}</div><div class="sub small muted" style="margin-top:3px">${esc(m.y||'')} ${badges(m.id)}</div><div class="px" id="sx${m.id}">${popExtra(m.id)}</div></button>
+      <button class="btn small ghost" data-sdel="${m.id}" aria-label="Remove ${esc(m.ti)}" title="Remove">✕</button></div>`).join('') : '<p class="muted">Nothing saved yet. Tap 🔖 on a suggestion\'s poster to keep it for later.</p>'}</div>
+    <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Close</button></div>`, sh => {
+    $$('[data-sopen]', sh).forEach(b => b.onclick = () => openDetail(+b.dataset.sopen, 'saved'));
+    $$('[data-sdel]', sh).forEach(b => b.onclick = () => {
+      const id = b.dataset.sdel, e = S.saved[id]; delete S.saved[id]; save(); markStale();
+      if (S.tab === 'pick') renderPick();
+      openSaved(); toast(`Removed ${e ? e.ti : 'it'} from Saved`, () => { S.saved[id] = e; save(); openSaved(); if (S.tab === 'pick') renderPick(); });
+    });
+    list.forEach(async m => {
+      try {
+        const d = await getDetails(m.id), sc = await scoreMovie(d);
+        popInfo[m.id] = {svcs:servicesOf(d), s:sc.s, both:sc.both, okA:sc.profs.a.n >= 2, okB:sc.profs.b.n >= 2};
+        const el = document.getElementById('sx' + m.id); if (el) el.innerHTML = popExtra(m.id);
+      } catch(e) {}
+    });
+  });
+}
+
+/* most popular: the top 200 right now, on your services, on one service, or everywhere */
 const popCache = {}, popInfo = {};
 let popScroll = 0, popTok = 0, popIO = null;
-const POPN = 100, POPPAGES = [1, 2, 3, 4, 5];
+const POPN = 200, POPPAGES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const popSvc = () => S.popSvc && S.services[S.popSvc] && SVC[S.popSvc] ? S.popSvc : '';
 function popHead(){
   const scope = S.popScope === 'all' ? 'all' : 'mine', one = popSvc();
@@ -1195,7 +1421,7 @@ function hideToast(){ $('#toast').classList.add('hidden'); toastUndo = null; }
 /* ====== LISTS screen ====== */
 let listQuery = '', searchRes = null, searchErr = null, searchT = 0, searchToken = 0;
 let gridItems = [], gridPage = 0, gridLoading = false, gridErr = null;
-const CATS = [['like','👍 Liked'],['dislike',"👎 Didn't like"],['seen','👁️ Seen'],['no','🚫 Not interested']];
+const CATS = [['love','👍👍 Loved'],['like','👍 Liked'],['dislike',"👎 Didn't like"],['seen','👁️ Seen'],['no','🚫 Not interested']];
 function renderLists(){
   const el = $('#scr-lists'), p = S.listP;
   const counts = P.map(q => Object.keys(S.people[q]).length);
@@ -1208,13 +1434,14 @@ function renderLists(){
 }
 function rateBtns(p, m, grid){
   const cur = S.people[p][m.id] && S.people[p][m.id].s;
-  if (grid) return [['like','👍','Liked'],['dislike','👎',"Didn't like"],['seen','👁️','Seen']].map(([s,e,l]) => `<button data-rate="${s}" data-s="${s}" data-id="${m.id}" class="${cur===s?'on':''}" aria-label="${l}" aria-pressed="${cur===s}">${e}</button>`).join('');
-  return `<div class="rb">${[['like','👍 Liked'],['dislike',"👎 Didn't"],['seen','👁️ Seen'],['no','🚫 Not interested']].map(([s,l]) => `<button data-rate="${s}" data-s="${s}" data-id="${m.id}" class="${cur===s?'on':''}" aria-pressed="${cur===s}">${l}</button>`).join('')}</div>`;
+  if (grid) return `<button data-rate="like" data-cyc="1" data-s="like" data-id="${m.id}" class="${LIKE(cur)?'on':''}${cur==='love'?' love':''}" aria-label="${cur==='love' ? 'Loved it (tap to clear)' : cur==='like' ? 'Liked it (tap again for loved it)' : 'Liked it'}" aria-pressed="${LIKE(cur)}">${cur==='love' ? '👍👍' : '👍'}</button>`
+    + [['dislike','👎',"Didn't like"],['seen','👁️','Seen']].map(([s,e,l]) => `<button data-rate="${s}" data-s="${s}" data-id="${m.id}" class="${cur===s?'on':''}" aria-label="${l}" aria-pressed="${cur===s}">${e}</button>`).join('');
+  return `<div class="rb">${[['love','👍👍 Loved'],['like','👍 Liked'],['dislike',"👎 Didn't"],['seen','👁️ Seen'],['no','🚫 Not interested']].map(([s,l]) => `<button data-rate="${s}" data-s="${s}" data-id="${m.id}" class="${cur===s?'on':''}" aria-pressed="${cur===s}">${l}</button>`).join('')}</div>`;
 }
 function otherBadge(p, id){
   const o = p === 'a' ? 'b' : 'a', e = S.people[o][id];
   if (!e) return '';
-  const ic = {like:'👍', dislike:'👎', seen:'👁️', no:'🚫'}[e.s];
+  const ic = ICON[e.s] || '';
   return `<span class="other muted">· ${esc(nm(o))} ${ic}</span>`;
 }
 const known = new Map();
@@ -1227,7 +1454,8 @@ function bindRate(root, rerender){
   $$('[data-rate]', root).forEach(b => b.onclick = () => {
     const p = S.listP, id = +b.dataset.id, m = known.get(id) || Object.assign({id}, S.people[p][id]);
     const cur = S.people[p][id] && S.people[p][id].s, s = b.dataset.rate;
-    setStatus(p, m, cur === s ? '' : s); save();
+    const next = b.dataset.cyc ? (cur === 'like' ? 'love' : cur === 'love' ? '' : 'like') : cur === s ? '' : s;
+    setStatus(p, m, next); save();
     markStale(); // tastes changed: rebuild next time Pick opens
     $$('[data-lp]').forEach(x => x.textContent = nm(x.dataset.lp) + ' · ' + Object.keys(S.people[x.dataset.lp]).length);
     rerender();
@@ -1253,7 +1481,7 @@ function drawAdd(){
     bindRate(box, drawAdd);
     return;
   }
-  box.innerHTML = `<div class="hsec">Quick rate: well-known movies</div><p class="small muted" style="margin:-4px 4px 10px">${esc(nm(p))}: tap 👍 for movies you liked, 👎 for ones you didn't, 👁️ if you saw it but don't mind either way. The more you rate, the better the picks.</p>
+  box.innerHTML = `<div class="hsec">Quick rate: well-known movies</div><p class="small muted" style="margin:-4px 4px 10px">${esc(nm(p))}: tap 👍 for movies you liked (tap it again for 👍👍 if you loved it), 👎 for ones you didn't, 👁️ if you saw it but don't mind either way. The more you rate, the better the picks.</p>
     <div class="grid">${gridItems.map(m => { known.set(m.id, m); const rated = !!S.people[p][m.id]; return `<div class="gcell ${rated?'rated':''}"><div class="gp">${img(m.p,'w185',m.ti)}</div><div class="gt" title="${esc(m.ti)}">${esc(m.ti)}</div><div class="gb">${rateBtns(p, m, true)}</div></div>`; }).join('')}</div>
     <div style="text-align:center;margin:14px 0">${gridErr ? `<p class="muted">${esc(errText(gridErr))}</p>` : ''}${gridLoading ? '<span class="spinner"></span>' : `<button class="btn" id="more">Show more movies</button>`}</div>`;
   bindRate(box, drawAdd);
@@ -1286,8 +1514,8 @@ async function runSearch(){
 function renderMyList(){
   const box = $('#lbody'), p = S.listP;
   const cat = S.listCat;
-  const counts = Object.fromEntries(CATS.map(([k]) => [k, entries(p,k).length]));
-  const list = entries(p, cat).sort((x,y) => y.t - x.t);
+  const counts = Object.fromEntries(CATS.map(([k]) => [k, entries(p,k,true).length]));
+  const list = entries(p, cat, true).sort((x,y) => y.t - x.t);
   box.innerHTML = `<div class="chips" style="margin:12px 0">${CATS.map(([k,l]) => `<button class="chip ${cat===k?'on':''}" data-cat="${k}">${l} · ${counts[k]}</button>`).join('')}</div>
    ${list.length ? list.map(e => rowHTML(p, e)).join('') : `<div class="card-s empty"><div class="big">🎞️</div><p class="muted">Nothing here yet. Use "Add movies" to search, or rate well-known movies.</p></div>`}
    ${S.history.length ? `<div class="hsec">Picked with Movie Night</div>${S.history.slice().reverse().slice(0,15).map(h => `<div class="mrow" style="padding:8px"><div class="th" style="width:40px;height:60px">${img(h.p,'w92',h.ti)}</div><div class="grow"><div class="tt">${esc(h.ti)}</div><div class="sub">${new Date(h.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${h.mode==='both' ? 'together' : 'for ' + esc(nm(h.mode))}${h.done ? '' : ' · ⏳ waiting for a rating'}</div></div></div>`).join('')}` : ''}`;
@@ -1311,9 +1539,13 @@ function renderSettings(){
   <div class="card-s"><p class="small muted" style="margin-top:0">Key: <b>${keyState}</b>. It's free from <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org → Settings → API</a>. Paste the <b>API Key</b> or the <b>API Read Access Token</b>. It is kept only on this device.</p>
    <div class="row"><input type="password" id="sKey" placeholder="${S.key ? 'Paste a new key to replace it' : 'Paste your TMDB key'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="sKeySave">Save</button></div>
    ${S.key ? '<div class="row" style="margin-top:10px"><button class="btn small ghost danger" id="sKeyDel">Remove key</button></div>' : ''}</div>
+  <div class="hsec">Rotten Tomatoes & IMDb scores (optional)</div>
+  <div class="card-s"><p class="small muted" style="margin-top:0">Key: <b>${S.omdb ? `Saved (…${esc(S.omdb.slice(-4))})` : 'Not set'}</b>. TMDB doesn't have Rotten Tomatoes scores, so Movie Night can get them from OMDb. A free key gives 1,000 lookups a day: open <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">omdbapi.com → API Key</a>, choose <b>FREE</b>, enter your email, then click the activation link they email you. Without a key, the 🍅 button opens the movie on Rotten Tomatoes instead.</p>
+   <div class="row"><input type="password" id="oKey" placeholder="${S.omdb ? 'Paste a new key to replace it' : 'Paste your OMDb key'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="oKeySave">Save</button></div>
+   ${S.omdb ? '<div class="row" style="margin-top:10px"><button class="btn small ghost danger" id="oKeyDel">Remove key</button></div>' : ''}</div>
   <div class="hsec">Share & sync between phones</div>
   <div class="card-s"><p class="small muted" style="margin-top:0">Send your lists to the other phone as a link or a file. Opening it there merges both people's lists, keeping the newest rating for each movie.</p>
-   <label class="check"><input type="checkbox" id="incKey"> Include my TMDB key (only share with people you trust)</label>
+   <label class="check"><input type="checkbox" id="incKey"> Include my keys (only share with people you trust)</label>
    <div class="row wrap" style="margin-top:6px"><button class="btn primary grow" id="shareLink">🔗 Share link</button><button class="btn grow" id="exportFile">⬇️ Export file</button></div>
    <div class="row wrap" style="margin-top:10px"><button class="btn grow" id="importFile">📂 Import file</button><button class="btn grow" id="importPaste">📋 Paste link</button></div></div>
   <div class="hsec">Data on this device</div>
@@ -1325,6 +1557,9 @@ function renderSettings(){
   $('#sKeySave', el).onclick = async () => { if (await saveKey($('#sKey', el).value)) renderSettings(); };
   $('#sKey', el).onkeydown = e => { if (e.key === 'Enter') $('#sKeySave', el).click(); };
   const kd = $('#sKeyDel', el); if (kd) kd.onclick = () => { if (confirm('Remove the TMDB key from this device?')) { S.key = ''; save(); memo.clear(); markStale(); renderSettings(); } };
+  $('#oKeySave', el).onclick = async () => { if (await saveOmdb($('#oKey', el).value)) renderSettings(); };
+  $('#oKey', el).onkeydown = e => { if (e.key === 'Enter') $('#oKeySave', el).click(); };
+  const od = $('#oKeyDel', el); if (od) od.onclick = () => { S.omdb = ''; save(); renderSettings(); toast('OMDb key removed.'); };
   $('#shareLink', el).onclick = shareLink;
   $('#exportFile', el).onclick = exportFile;
   $('#importFile', el).onclick = () => $('#fileIn').click();
@@ -1334,16 +1569,29 @@ function renderSettings(){
   $('#resetAll', el).onclick = () => { if (confirm('Erase both lists, history, settings and the key from this device? This cannot be undone.')) { const t = S.tab; S = defaults(); S.tab = t; save(); markStale(); renderSettings(); toast('Everything erased.'); } };
 }
 
+async function saveOmdb(v){
+  v = (v||'').trim();
+  if (!v) { toast('Paste your OMDb key first.'); return false; }
+  let r;
+  try {
+    const u = new URL(OMDB, location.href); u.searchParams.set('i', 'tt0111161'); u.searchParams.set('apikey', v);
+    r = await (await fetch(u)).json();
+  } catch(e) { S.omdb = v; omdbBad = false; save(); toast("Saved. Couldn't reach OMDb to check it right now."); return true; }
+  if (r && r.Response === 'False') { toast('OMDb rejected that key. If you just signed up, click the activation link in their email first.'); return false; }
+  S.omdb = v; omdbBad = false; save(); toast('OMDb key works. Rotten Tomatoes scores are on.'); return true;
+}
+
 /* ====== export / import ====== */
 const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
 const unb64u = s => { s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function streamBytes(bytes, ts){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(ts)).arrayBuffer()); }
 function packData(withKey, slim){
   const people = {};
-  for (const p of P) { people[p] = {}; for (const [id,e] of Object.entries(S.people[p])) people[p][id] = slim ? {s:e.s, t:e.t, ti:e.ti, y:e.y, p:e.p, g:e.g} : e; }
-  const o = {app:'movienight', v:1, at:now(), names:S.names, people, history:S.history.slice(-30)};
+  for (const p of P) { people[p] = {}; for (const [id,e] of Object.entries(S.people[p])) people[p][id] = slim ? {s:e.s, t:e.t, ti:e.ti, y:e.y, p:e.p, g:e.g, l:e.l || undefined} : e; }
+  const o = {app:'movienight', v:1, at:now(), names:S.names, people, history:S.history.slice(-30), saved:S.saved};
   if (!slim) o.services = S.services;
   if (withKey && S.key) o.key = S.key;
+  if (withKey && S.omdb) o.omdb = S.omdb;
   return o;
 }
 async function encode(obj){
@@ -1414,9 +1662,9 @@ function doImport(o, replace){
     const src = o.people[p] || {};
     if (replace) S.people[p] = {};
     for (const [id, e] of Object.entries(src)) {
-      if (!e || !['like','dislike','seen','no'].includes(e.s)) continue;
+      if (!e || !['love','like','dislike','seen','no'].includes(e.s)) continue;
       const cur = S.people[p][id];
-      if (!cur || (+e.t||0) > (+cur.t||0)) { S.people[p][id] = {s:e.s, t:+e.t||now(), ti:String(e.ti||''), y:String(e.y||''), p:e.p||null, g:Array.isArray(e.g) ? e.g.map(Number) : []}; n++; }
+      if (!cur || (+e.t||0) > (+cur.t||0)) { S.people[p][id] = {s:e.s, t:+e.t||now(), ti:String(e.ti||''), y:String(e.y||''), p:e.p||null, g:Array.isArray(e.g) ? e.g.map(Number) : [], l:String(e.l||'')}; n++; }
     }
     if (o.names && o.names[p] && (replace || isDef(p))) S.names[p] = String(o.names[p]).slice(0,20);
   }
@@ -1425,6 +1673,11 @@ function doImport(o, replace){
     o.history.forEach(h => { if (h && h.id && !have.has(h.id + ':' + h.t)) S.history.push(h); });
     S.history.sort((x,y) => x.t - y.t); S.history = S.history.slice(-100);
   }
+  if (replace) S.saved = {};
+  if (o.saved && typeof o.saved === 'object') for (const [id, e] of Object.entries(o.saved)) {
+    if (e && !S.saved[id]) S.saved[id] = {t:+e.t||now(), ti:String(e.ti||''), y:String(e.y||''), p:e.p||null, g:Array.isArray(e.g) ? e.g.map(Number) : [], l:String(e.l||'')};
+  }
+  if (o.omdb && (!S.omdb || replace)) S.omdb = String(o.omdb);
   if (replace && o.services) Object.assign(S.services, o.services);
   if (o.key && (!S.key || replace)) { S.key = String(o.key); memo.clear(); PROV = null; }
   save(); markStale();
@@ -1443,20 +1696,24 @@ addEventListener('hashchange', checkHashImport);
 function openHelp(){
   openSheet(`<div class="grab"></div><div class="help"><h2>How Movie Night works</h2>
    <p class="small muted" style="margin-top:0">Use your phone to find tonight's movie, then watch it on your TV.</p>
-   <ol><li><b>Our movies:</b> each person marks movies they've watched: 👍 liked, 👎 didn't like, 👁️ seen or 🚫 not interested. Quick rate shows well-known movies to tap through fast.</li>
+   <ol><li><b>Our movies:</b> each person marks movies they've watched: 👍👍 loved it, 👍 liked, 👎 didn't like, 👁️ seen or 🚫 not interested. Loved movies count extra when the app picks. Quick rate shows well-known movies to tap through fast (tap 👍 twice for 👍👍).</li>
    <li><b>Pick:</b> choose <i>For ${esc(nm('a'))}</i>, <i>For ${esc(nm('b'))}</i> or <i>Both of us</i>. In Both, movies that fit both tastes rank highest. Tap <b>Next</b> or swipe left to keep going, and swipe right to go back.</li>
+   <li><b>🔖 Save for later</b> (the bookmark on the poster) puts a movie aside while you keep looking. Tap <b>🔖</b> next to Popular to compare what you saved and choose one.</li>
    <li><b>We'll watch this</b> saves it as tonight's pick and shows which service has it and how to find it on your TV.</li>
-   <li>After the movie, rate it on the Pick screen (👍 or 👎 for each of you). It goes into Our movies and improves the next picks.</li>
-   <li><b>🔥 Popular</b> shows the 100 most popular movies right now: on all your services, on just one (tap Netflix, Prime Video and so on), or on every service. Scroll the list and tap one to see how well it fits and where to watch it.</li>
+   <li>After the movie, rate it on the Pick screen (👍👍, 👍 or 👎 for each of you). It goes into Our movies and improves the next picks.</li>
+   <li><b>ℹ️ More</b> shows the whole story, the director and cast, the trailer, scores (TMDB and IMDb, and Rotten Tomatoes with a free OMDb key in Settings) and movies like it.</li>
+   <li><b>🔥 Popular</b> shows the 200 most popular movies right now: on all your services, on just one (tap Netflix, Prime Video and so on), or on every service. Scroll the list and tap one to see how well it fits and where to watch it.</li>
    <li><b>🔍 Search</b> any movie to see where it streams and how well it fits each of you, then add it to a list or choose it for tonight.</li>
    <li><b>Settings:</b> rename the two people, turn services on or off, and share your lists with the other phone.</li></ol>
    <h4>Buttons on a suggestion</h4>
    <table><tr><td>🍿 We'll watch</td><td>Tonight's pick: shows where to find it on your TV, then asks you to rate it.</td></tr>
    <tr><td>Next ›</td><td>The next suggestion (or swipe left). It won't come back tonight.</td></tr>
-   <tr><td>‹</td><td>Go back to the previous one (or swipe right).</td></tr>
-   <tr><td>👁️ Seen it</td><td>Saves who has seen it, and whether they liked it.</td></tr>
+   <tr><td>‹ Back</td><td>Go back to the previous one (or swipe right).</td></tr>
+   <tr><td>🔖</td><td>Save for later, and move on to the next one.</td></tr>
+   <tr><td>▶ Trailer</td><td>Watch the trailer.</td></tr>
+   <tr><td>👁️ Seen it</td><td>Who has seen it and how they liked it. One tap for “Both loved it” or “Both liked it”.</td></tr>
    <tr><td>🚫 No thanks</td><td>Not interested: never suggest it again.</td></tr>
-   <tr><td>ℹ️ More</td><td>Fit scores for each of you, and list buttons.</td></tr>
+   <tr><td>ℹ️ More</td><td>Full story, cast, trailer, scores, fit for each of you, and movies like it.</td></tr>
    <tr><td>🔀 Shuffle</td><td>A fresh batch of suggestions.</td></tr></table>
    <h4>Keyboard (desktop)</h4>
    <table><tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>For ${esc(nm('a'))} / for ${esc(nm('b'))} / both</td></tr>
@@ -1464,19 +1721,22 @@ function openHelp(){
    <tr><td><kbd>B</kbd> <kbd>←</kbd></td><td>Back</td></tr>
    <tr><td><kbd>W</kbd> or <kbd>Enter</kbd></td><td>We'll watch this</td></tr>
    <tr><td><kbd>S</kbd></td><td>Seen it</td></tr>
+   <tr><td><kbd>M</kbd></td><td>Save for later</td></tr>
    <tr><td><kbd>X</kbd></td><td>No thanks</td></tr>
    <tr><td><kbd>I</kbd></td><td>More about this movie</td></tr>
    <tr><td><kbd>F</kbd></td><td>Filters</td></tr>
    <tr><td><kbd>R</kbd></td><td>Shuffle</td></tr>
    <tr><td><kbd>U</kbd></td><td>Undo the last action</td></tr>
    <tr><td><kbd>/</kbd></td><td>Search any movie</td></tr>
-   <tr><td><kbd>T</kbd></td><td>Most popular (top 100)</td></tr>
+   <tr><td><kbd>T</kbd></td><td>Most popular (top 200)</td></tr>
    <tr><td><kbd>P</kbd> <kbd>L</kbd> <kbd>,</kbd></td><td>Pick / Our movies / Settings</td></tr>
    <tr><td><kbd>?</kbd></td><td>This help</td></tr>
    <tr><td><kbd>Esc</kbd></td><td>Close a panel</td></tr></table>
+   <h4>How picks are chosen</h4>
+   <p class="small muted">Each suggestion gets a score for each of you. It goes up when the movie is close to ones you liked (👍👍 loved ones count most), is in genres you like, and is rated well by lots of viewers. It goes down for things that usually feel off: a genre you never watch or dislike (horror, animation and so on), subtitles if you only like English-language movies, or a movie much older than anything you like. For <i>Both of us</i>, the person it fits less counts most, so neither of you gets stuck with something you'd hate. Suggestions from the same liked movie are spread out so you get variety.</p>
    <h4>On iPhone</h4><p class="small muted">In Safari, tap Share → <b>Add to Home Screen</b> to use Movie Night like an app.</p>
    <h4>Privacy</h4><p class="small muted">Your lists and key are saved only in this browser (localStorage). Nothing is uploaded except movie lookups to TMDB. Sync links carry your lists inside the link itself.</p>
-   <p class="small muted">Movie data and streaming info: TMDB and JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB.</p></div>
+   <p class="small muted">Movie data and streaming info: TMDB and JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB. Rotten Tomatoes, IMDb and Metacritic scores (optional) come from OMDb. Trailers play from YouTube.</p></div>
    <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn primary" data-close>Got it</button></div>`);
 }
 $('#helpBtn').onclick = openHelp;
@@ -1505,7 +1765,7 @@ document.addEventListener('keydown', e => {
   if (k === 'f') return openFilters();
   if (k === 'r') { memo.clear(); return buildDeck(); }
   if (tag === 'button' && (k === 'enter' || k === ' ')) return;
-  const map = {w:'watch', enter:'watch', n:'next', arrowright:'next', ' ':'next', b:'back', arrowleft:'back', s:'seen', x:'no', i:'detail'};
+  const map = {w:'watch', enter:'watch', n:'next', arrowright:'next', ' ':'next', b:'back', arrowleft:'back', s:'seen', x:'no', i:'detail', m:'save'};
   if (map[k] && (deck[deckIdx] || map[k] === 'back')) { e.preventDefault(); act(map[k]); }
 });
 
