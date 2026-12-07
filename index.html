@@ -292,6 +292,7 @@ const MOODS = [
   {k:'laugh', l:'😂 Make us laugh', g:[35]},
   {k:'tense', l:'😬 Edge of our seats', g:[53,28,80]},
   {k:'date', l:'💕 Date night', g:[10749]},
+  {k:'romcom', l:'💘 RomCom', g:[35,10749], all:true},
   {k:'cozy', l:'🛋️ Cozy & light', g:[10751,16]},
   {k:'mind', l:'🧠 Mind-bender', g:[878,9648]},
   {k:'scary', l:'👻 Scare us', g:[27]},
@@ -518,6 +519,14 @@ function activeGenres(){
   if (mood) mood.g.forEach(g => set.add(g));
   return set.size ? set : null;
 }
+/* does a movie's genre list pass the filters? A mood with all:true (RomCom) needs every one of its genres. */
+function genreTest(){
+  const f = S.filters, mood = MOODS.find(m => m.k === f.mood);
+  const any = new Set(f.genres.map(Number)), all = mood && mood.all ? mood.g : null;
+  if (mood && !mood.all) mood.g.forEach(g => any.add(g));
+  if (!any.size && !all) return null;
+  return g => (any.size && g.some(x => any.has(x))) || (!!all && all.every(x => g.includes(x)));
+}
 function decRange(d){ return !d ? null : d==='old' ? [1900,1969] : [+d, +d+9]; }
 
 async function buildDeck(){
@@ -532,7 +541,7 @@ async function buildDeck(){
     if (!pids.length) throw new AppErr('noservices');
     const mode = S.mode, persons = personsOf(mode);
     const profs = {a:profile('a'), b:profile('b')};
-    const gset = activeGenres(), dr = decRange(S.filters.dec), maxRt = +S.filters.rt || 0;
+    const gset = activeGenres(), gtest = genreTest(), dr = decRange(S.filters.dec), maxRt = +S.filters.rt || 0;
     const excl = new Set();
     persons.forEach(p => Object.keys(S.people[p]).forEach(id => excl.add(+id)));
     pendingIds().forEach(id => excl.add(id));
@@ -557,7 +566,8 @@ async function buildDeck(){
     if (maxRt) { base['with_runtime.lte'] = maxRt; base['with_runtime.gte'] = 40; }
     const tg = gset ? [...gset] : topGenres(persons, profs);
     const disc = (extra, page) => jobs.push(api('/discover/movie', Object.assign({}, base, extra, {page})).then(r => (r.results||[]).forEach(m => { const c = add(m); if (c) c.disc++; })));
-    const gparam = tg.length ? {with_genres: tg.join('|')} : {};
+    const mood = MOODS.find(m => m.k === S.filters.mood);
+    const gparam = mood && mood.all && !S.filters.genres.length ? {with_genres: mood.g.join(',')} : tg.length ? {with_genres: tg.join('|')} : {};
     disc(Object.assign({sort_by:'popularity.desc'}, gparam), 1);
     disc(Object.assign({sort_by:'popularity.desc'}, gparam), 2);
     disc(Object.assign({sort_by:'vote_average.desc', 'vote_count.gte':1500}, gparam), 1);
@@ -574,7 +584,7 @@ async function buildDeck(){
     for (const c of cand.values()) {
       const m = c.m, yr = +m.y;
       if (dr && (!yr || yr < dr[0] || yr > dr[1])) continue;
-      if (gset && !m.g.some(g => gset.has(g))) continue;
+      if (gtest && !gtest(m.g)) continue;
       if (m.vc < 40) continue;
       const q = (m.va - 6.8)*.18 + Math.min(Math.log10(m.vc + 1)/4, 1)*.25 + (c.disc ? .05 : 0);
       c.s = {};
@@ -592,7 +602,7 @@ async function buildDeck(){
     }
     scored.sort((x,y) => y.score - x.score);
     queue = scored;
-    deckCtx = {mode, persons, profs, gset, maxRt, pids};
+    deckCtx = {mode, persons, profs, gset, gtest, maxRt, pids};
     await fillDeck(token, 6);
   } catch(e) {
     if (token !== deckToken) return;
@@ -613,7 +623,7 @@ async function fillDeck(token, want){
       const svcs = servicesOf(x.d);
       if (!svcs.length) continue;
       if (deckCtx.maxRt && x.d.rt && x.d.rt > deckCtx.maxRt) continue;
-      if (deckCtx.gset && x.d.g.length && !x.d.g.some(g => deckCtx.gset.has(g))) continue;
+      if (deckCtx.gtest && x.d.g.length && !deckCtx.gtest(x.d.g)) continue;
       deck.push(Object.assign(x.c, {d:x.d, svcs}));
     }
     if (before === deckIdx && deck.length > deckIdx && deckLoading) { deckLoading = false; renderPick(); deckLoading = true; }
@@ -1017,9 +1027,10 @@ async function openDetail(id, from){
   redraw();
 }
 
-/* most popular: the top 40 right now, on your services, on one service, or everywhere */
+/* most popular: the top 100 right now, on your services, on one service, or everywhere */
 const popCache = {}, popInfo = {};
-let popScroll = 0, popTok = 0;
+let popScroll = 0, popTok = 0, popIO = null;
+const POPN = 100, POPPAGES = [1, 2, 3, 4, 5];
 const popSvc = () => S.popSvc && S.services[S.popSvc] && SVC[S.popSvc] ? S.popSvc : '';
 function popHead(){
   const scope = S.popScope === 'all' ? 'all' : 'mine', one = popSvc();
@@ -1064,7 +1075,8 @@ async function loadPopular(keep){
   const setNote = n => note.textContent = scope === 'all' ? 'What everyone is watching this week, on any service. Some are only in theaters or to rent.'
     : one ? `The ${n} most popular movies on ${SVC[one].n} right now. This is TMDB's ranking, not ${SVC[one].n}'s own Top 10.`
     : `The ${n} most popular movies right now that stream on your ${on} service${on === 1 ? '' : 's'}.`;
-  setNote(40);
+  setNote(POPN);
+  if (popIO) { popIO.disconnect(); popIO = null; }
   const ck = scope === 'all' ? 'all' : 'mine:' + one;
   const c = popCache[ck];
   let list = c && now() - c.t < 3*36e5 ? c.list : null;
@@ -1077,10 +1089,10 @@ async function loadPopular(keep){
         const pids = one ? Object.entries(PROV || {}).filter(([,k]) => k === one).map(([id]) => id) : enabledProviderIds();
         if (!pids.length) throw new AppErr('noservices');
         const q = {watch_region:'US', with_watch_providers:pids.join('|'), with_watch_monetization_types:'flatrate|free|ads', sort_by:'popularity.desc', include_adult:'false', 'vote_count.gte':50};
-        r = await Promise.all([1, 2].map(page => api('/discover/movie', Object.assign({page}, q))));
-      } else r = await Promise.all([1, 2].map(page => api('/trending/movie/week', {page})));
+        r = await Promise.all(POPPAGES.map(page => api('/discover/movie', Object.assign({page}, q))));
+      } else r = await Promise.all(POPPAGES.map(page => api('/trending/movie/week', {page})));
       const seen = new Set();
-      list = r.flatMap(x => x.results || []).filter(m => !m.adult && !seen.has(m.id) && seen.add(m.id)).slice(0, 40).map(lite);
+      list = r.flatMap(x => x.results || []).filter(m => !m.adult && !seen.has(m.id) && seen.add(m.id)).slice(0, POPN).map(lite);
       popCache[ck] = {t:now(), list};
     } catch(e) {
       if (t !== popTok || !$('#pres')) return;
@@ -1097,20 +1109,33 @@ async function loadPopular(keep){
   box.innerHTML = list.map((m, i) => `<button class="mrow prow" data-pop="${m.id}"><span class="rk">${i + 1}</span><div class="th">${img(m.p,'w92',m.ti)}</div><div class="grow"><div class="tt">${esc(m.ti)}</div><div class="sub">${[esc(m.y), m.va ? `<span class="star" style="color:#ffd166">★</span> ${m.va.toFixed(1)}` : ''].filter(Boolean).join(' · ')} ${badges(m.id)}</div><div class="px" id="px${m.id}">${popExtra(m.id)}</div></div></button>`).join('');
   $$('[data-pop]', box).forEach(b => b.onclick = () => openDetail(+b.dataset.pop, 'pop'));
   if (keep && popScroll) { const sh = $('#sheet'); sh.scrollTop = popScroll; }
-  /* fill in services and fit, a few at a time */
-  const todo = list.slice();
-  const work = async () => {
-    while (todo.length) {
-      const m = todo.shift();
-      try {
-        const d = await getDetails(m.id), sc = await scoreMovie(d);
-        popInfo[m.id] = {svcs:servicesOf(d), s:sc.s, both:sc.both, okA:sc.profs.a.n >= 2, okB:sc.profs.b.n >= 2};
-      } catch(e) { if (e.code === 'offline' || e.code === 'badkey') { todo.length = 0; } continue; }
-      if (t !== popTok) return;
-      const el = document.getElementById('px' + m.id); if (el) el.innerHTML = popExtra(m.id);
+  /* fill in services and fit for the rows on screen (and just below), 5 at a time */
+  const byId = new Map(list.map(m => [m.id, m])), queued = new Set(), q = [];
+  let running = 0, stop = false;
+  const pump = () => {
+    while (!stop && running < 5 && q.length) {
+      const m = q.shift(); running++;
+      (async () => {
+        try {
+          const d = await getDetails(m.id), sc = await scoreMovie(d);
+          popInfo[m.id] = {svcs:servicesOf(d), s:sc.s, both:sc.both, okA:sc.profs.a.n >= 2, okB:sc.profs.b.n >= 2};
+          if (t === popTok) { const el = document.getElementById('px' + m.id); if (el) el.innerHTML = popExtra(m.id); }
+        } catch(e) { if (e.code === 'offline' || e.code === 'badkey') stop = true; }
+        finally { running--; if (t === popTok) pump(); }
+      })();
     }
   };
-  await Promise.all([work(), work(), work(), work(), work()]);
+  popIO = new IntersectionObserver(es => {
+    if (t !== popTok) return;
+    for (const e of es) {
+      if (!e.isIntersecting) continue;
+      popIO.unobserve(e.target);
+      const id = +e.target.dataset.pop;
+      if (!queued.has(id)) { queued.add(id); q.push(byId.get(id)); }
+    }
+    pump();
+  }, {root: $('#sheet'), rootMargin: '0px 0px 900px 0px'});
+  $$('[data-pop]', box).forEach(b => popIO.observe(b));
 }
 
 /* filters sheet */
@@ -1121,7 +1146,7 @@ function openFilters(){
    <h4>Genres</h4><div class="chips">${Object.entries(GENRES).map(([g,n]) => `<button class="chip ${f.genres.includes(+g)?'on':''}" data-g="${g}">${n}</button>`).join('')}</div>
    <h4>Maximum runtime</h4><div class="chips">${RUNTIMES.map(([v,l]) => `<button class="chip ${+f.rt===v?'on':''}" data-rt="${v}">${l}</button>`).join('')}</div>
    <h4>Released</h4><div class="chips">${DECADES.map(([v,l]) => `<button class="chip ${f.dec===v?'on':''}" data-dec="${v}">${l}</button>`).join('')}</div>
-   <p class="small muted">A movie matches if it has any of the chosen moods or genres.</p>
+   <p class="small muted">A movie matches if it has any of the chosen moods or genres. 💘 RomCom means a comedy that is also a romance.</p>
    <div class="sheetfoot"><button class="btn" id="fReset">Reset</button><button class="btn primary" id="fApply">Show movies</button></div>`;
   const bind = sh => {
     $$('[data-mood]', sh).forEach(b => b.onclick = () => { f.mood = f.mood === b.dataset.mood ? '' : b.dataset.mood; redraw(); });
@@ -1422,7 +1447,7 @@ function openHelp(){
    <li><b>Pick:</b> choose <i>For ${esc(nm('a'))}</i>, <i>For ${esc(nm('b'))}</i> or <i>Both of us</i>. In Both, movies that fit both tastes rank highest. Tap <b>Next</b> or swipe left to keep going, and swipe right to go back.</li>
    <li><b>We'll watch this</b> saves it as tonight's pick and shows which service has it and how to find it on your TV.</li>
    <li>After the movie, rate it on the Pick screen (👍 or 👎 for each of you). It goes into Our movies and improves the next picks.</li>
-   <li><b>🔥 Popular</b> shows the 40 most popular movies right now: on all your services, on just one (tap Netflix, Prime Video and so on), or on every service. Scroll the list and tap one to see how well it fits and where to watch it.</li>
+   <li><b>🔥 Popular</b> shows the 100 most popular movies right now: on all your services, on just one (tap Netflix, Prime Video and so on), or on every service. Scroll the list and tap one to see how well it fits and where to watch it.</li>
    <li><b>🔍 Search</b> any movie to see where it streams and how well it fits each of you, then add it to a list or choose it for tonight.</li>
    <li><b>Settings:</b> rename the two people, turn services on or off, and share your lists with the other phone.</li></ol>
    <h4>Buttons on a suggestion</h4>
@@ -1445,7 +1470,7 @@ function openHelp(){
    <tr><td><kbd>R</kbd></td><td>Shuffle</td></tr>
    <tr><td><kbd>U</kbd></td><td>Undo the last action</td></tr>
    <tr><td><kbd>/</kbd></td><td>Search any movie</td></tr>
-   <tr><td><kbd>T</kbd></td><td>Most popular (top 40)</td></tr>
+   <tr><td><kbd>T</kbd></td><td>Most popular (top 100)</td></tr>
    <tr><td><kbd>P</kbd> <kbd>L</kbd> <kbd>,</kbd></td><td>Pick / Our movies / Settings</td></tr>
    <tr><td><kbd>?</kbd></td><td>This help</td></tr>
    <tr><td><kbd>Esc</kbd></td><td>Close a panel</td></tr></table>
