@@ -346,6 +346,28 @@ const MOODS = [
   {k:'cry', l:'😭 A good cry', g:[18]},
   {k:'true', l:'📜 True story', g:[36,99]},
 ];
+/* special collections: matched by TMDB keyword (holidays) or production company (Hallmark), looked up by name and cached */
+const THEMES = [
+  {k:'hol', l:'🎄 Holidays'},
+  {k:'hm', l:'💛 Hallmark'},
+];
+const THEMEK = 'movienight.themes';
+const HOLIDAY_WORDS = ['christmas','holiday','holidays','christmas eve','christmas party','christmas tree','christmas spirit','christmas romance','christmas movie','santa claus','santa','hanukkah','thanksgiving',"new year's eve",'holiday season','winter holiday','christmas gift','christmas present'];
+let themeCache = null;
+async function themeIds(){
+  if (themeCache) return themeCache;
+  try { const c = JSON.parse(localStorage.getItem(THEMEK) || 'null'); if (c && Date.now() - c.t < 30*864e5 && c.kw.length && c.co.length) return themeCache = c; } catch(e) {}
+  const kw = new Set(), co = new Set();
+  const look = (path, q) => api(path, {query:q}).then(r => r.results || []).catch(e => { if (e.code === 'badkey' || e.code === 'offline') throw e; return []; });
+  const ks = await Promise.all(['christmas','holiday','santa','hanukkah','thanksgiving'].map(q => look('/search/keyword', q)));
+  ks.flat().forEach(k => { if (HOLIDAY_WORDS.includes(String(k.name).toLowerCase().trim())) kw.add(k.id); });
+  if (!kw.size) [207317, 65].forEach(id => kw.add(id));
+  const cs = await Promise.all(['hallmark','crown media'].map(q => look('/search/company', q)));
+  cs.flat().forEach(c => { if (/hallmark|crown media/i.test(c.name) && !/cards?\b/i.test(c.name)) co.add(c.id); });
+  const out = {t:Date.now(), kw:[...kw], co:[...co]};
+  if (out.co.length) { try { localStorage.setItem(THEMEK, JSON.stringify(out)); } catch(e) {} }
+  return themeCache = out;
+}
 const RUNTIMES = [[0,'Any length'],[90,'≤ 1h 30m'],[105,'≤ 1h 45m'],[120,'≤ 2h'],[150,'≤ 2h 30m']];
 const DECADES = [['','Any year'],['2020','2020s'],['2010','2010s'],['2000','2000s'],['1990','1990s'],['1980','1980s'],['1970','1970s'],['old','Before 1970']];
 // Default IDs are only a fallback: at start-up the app reads TMDB's US provider list and matches by name.
@@ -378,7 +400,7 @@ function svcFor(name){
 /* ====== state ====== */
 function defaults(){
   return {v:1, names:{a:'Him', b:'Her'}, people:{a:{}, b:{}}, services:Object.fromEntries(SERVICES.map(s=>[s.k,true])),
-    key:'', omdb:'', saved:{}, skipped:{}, history:[], filters:{mood:'', genres:[], rt:0, dec:''}, mode:'both', tab:'pick', listP:'a', listView:'add', listCat:'like'};
+    key:'', omdb:'', saved:{}, skipped:{}, history:[], filters:{mood:'', genres:[], rt:0, dec:'', hol:false, hm:false}, mode:'both', tab:'pick', listP:'a', listView:'add', listCat:'like'};
 }
 function load(){
   const d = defaults();
@@ -480,6 +502,7 @@ function errText(e){
     case 'badkey': return 'The movie database rejected your TMDB key. Check it in Settings.';
     case 'offline': return "Can't reach the movie database. Check your internet connection.";
     case 'busy': return 'The movie database is busy. Try again in a moment.';
+    case 'nohm': return "Couldn't find Hallmark in the movie database. Try again later.";
     default: return 'Something went wrong talking to the movie database' + (e && e.info ? ' (' + e.info + ')' : '') + '.';
   }
 }
@@ -699,6 +722,17 @@ async function buildDeck(){
     const mode = S.mode, persons = personsOf(mode);
     const profs = {a:profile('a'), b:profile('b')};
     const gset = activeGenres(), gtest = genreTest(), dr = decRange(S.filters.dec), maxRt = +S.filters.rt || 0;
+    /* 🎄 / 💛: only movies from those collections. They are smaller and many are TV movies, so the vote bar is lower. */
+    const th = {hol: !!S.filters.hol, hm: !!S.filters.hm}, themed = th.hol || th.hm;
+    const tparam = {};
+    if (themed) {
+      const t = await themeIds();
+      if (token !== deckToken) return;
+      if (th.hm && !t.co.length) throw new AppErr('nohm');
+      if (th.hol) tparam.with_keywords = t.kw.join('|');
+      if (th.hm) tparam.with_companies = t.co.join('|');
+    }
+    const minVc = th.hm ? 3 : th.hol ? 25 : 150, minVa = themed ? 5 : 5.8;
     const excl = new Set();
     persons.forEach(p => Object.keys(S.people[p]).forEach(id => excl.add(+id)));
     pendingIds().forEach(id => excl.add(id));
@@ -723,17 +757,19 @@ async function buildDeck(){
       const dis = entries(p,'dislike').sort((x,y) => y.t - x.t).slice(0,4);
       for (const L of dis) jobs.push(api(`/movie/${L.id}/recommendations`).then(r => (r.results||[]).forEach((m,i) => { const c = add(m); if (c) c.bad[p] += .5*(1 - i/25); })).catch(e => { if (e.code==='badkey') throw e; }));
     }
-    const base = {watch_region:'US', with_watch_providers:pids.join('|'), with_watch_monetization_types:'flatrate|free|ads', include_adult:'false', 'vote_count.gte':150};
+    const base = Object.assign({watch_region:'US', with_watch_providers:pids.join('|'), with_watch_monetization_types:'flatrate|free|ads', include_adult:'false', 'vote_count.gte':minVc}, tparam);
     if (dr) { base['primary_release_date.gte'] = dr[0]+'-01-01'; base['primary_release_date.lte'] = dr[1]+'-12-31'; }
     if (maxRt) { base['with_runtime.lte'] = maxRt; base['with_runtime.gte'] = 40; }
-    const tg = gset ? [...gset] : topGenres(persons, profs);
-    const disc = (extra, page) => jobs.push(api('/discover/movie', Object.assign({}, base, extra, {page})).then(r => (r.results||[]).forEach(m => { const c = add(m); if (c) c.disc++; })));
+    const tg = gset ? [...gset] : themed ? [] : topGenres(persons, profs);
+    const disc = (extra, page) => jobs.push(api('/discover/movie', Object.assign({}, base, extra, {page})).then(r => (r.results||[]).forEach(m => { const c = add(m); if (c) { c.disc++; if (themed) c.th = true; } })));
     const mood = MOODS.find(m => m.k === S.filters.mood);
     const gparam = mood && mood.all && !S.filters.genres.length ? {with_genres: mood.g.join(',')} : tg.length ? {with_genres: tg.join('|')} : {};
     disc(Object.assign({sort_by:'popularity.desc'}, gparam), 1);
     disc(Object.assign({sort_by:'popularity.desc'}, gparam), 2);
-    disc(Object.assign({sort_by:'vote_average.desc', 'vote_count.gte':1500}, gparam), 1);
-    disc(Object.assign({sort_by:'vote_average.desc', 'vote_count.gte':1500}, gparam), 2);
+    const goodVc = th.hm ? 25 : th.hol ? 300 : 1500;
+    disc(Object.assign({sort_by:'vote_average.desc', 'vote_count.gte':goodVc}, gparam), 1);
+    disc(Object.assign({sort_by:'vote_average.desc', 'vote_count.gte':goodVc}, gparam), 2);
+    if (themed) { [3, 4, 5].forEach(pg => disc(Object.assign({sort_by:'popularity.desc'}, gparam), pg)); disc(Object.assign({sort_by:'vote_average.desc', 'vote_count.gte':goodVc}, gparam), 3); }
     if (!gset && tg.length) disc({sort_by:'popularity.desc'}, 1);
     const res = await Promise.allSettled(jobs);
     if (token !== deckToken) return;
@@ -747,7 +783,8 @@ async function buildDeck(){
       const m = c.m, yr = +m.y;
       if (dr && (!yr || yr < dr[0] || yr > dr[1])) continue;
       if (gtest && !gtest(m.g)) continue;
-      if (m.vc < 150 || m.va < 5.8) continue;
+      if (themed && !c.th) continue;
+      if (m.vc < minVc || m.va < minVa) continue;
       c.s = {};
       for (const p of P) c.s[p] = pScore(profs[p], m, c.rec[p].reduce((s,r) => s + r.w, 0), c.bad[p]) + (c.disc ? .05 : 0);
       if (mode === 'both') c.score = bothScore(c.s.a, c.s.b, c.rec.a.length && c.rec.b.length) + ([...c.rec.a, ...c.rec.b].some(r => likedBoth(r.id)) ? .25 : 0);
@@ -852,6 +889,7 @@ $$('nav.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 /* ====== PICK screen ====== */
 function filterSummary(){
   const f = S.filters, parts = [];
+  THEMES.forEach(t => f[t.k] && parts.push(t.l));
   const mood = MOODS.find(m => m.k === f.mood); if (mood) parts.push(mood.l);
   f.genres.forEach(g => GENRES[g] && parts.push(GENRES[g]));
   if (+f.rt) parts.push(RUNTIMES.find(r => r[0] == f.rt)[1]);
@@ -927,6 +965,7 @@ function emptyHTML(){
   const fs = filterSummary().length, skipped = Object.values(S.skipped).filter(t => t > now()).length;
   return `<div class="card-s empty"><div class="big">🎬</div><h3>${fs ? 'Nothing more matches these filters' : "That's every suggestion for now"}</h3>
    <p class="muted">${fs ? 'Try a different mood, a longer runtime or another decade.' : 'Start over to see the ones you passed, add more movies you liked, or turn on more services.'}</p>
+   ${S.filters.hm ? `<p class="small muted">Most Hallmark movies stream on Peacock${S.services.peacock ? '' : ', which is turned off in Settings'}. Hallmark+ and Frndly TV aren't in the list of services.</p>` : ''}
    ${few.length ? `<p class="small muted">Tip: ${esc(few.map(nm).join(' and '))} ${few.length>1?'have':'has'} fewer than 3 liked movies. Add some in "Our movies".</p>` : ''}
    <div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:10px">${fs ? '<button class="btn" id="fClear2">Clear filters</button>' : ''}
    ${deckIdx > 0 ? '<button class="btn" data-act="back">‹ Back</button>' : ''}
@@ -1368,6 +1407,8 @@ async function loadPopular(keep){
 function openFilters(){
   const f = JSON.parse(JSON.stringify(S.filters));
   const draw = () => `<div class="grab"></div><h2>Filters</h2>
+   <h4>Collections</h4><div class="chips">${THEMES.map(t => `<button class="chip ${f[t.k]?'on':''}" data-th="${t.k}" aria-pressed="${!!f[t.k]}">${t.l}</button>`).join('')}</div>
+   <p class="small muted" style="margin:6px 0 0">🎄 Christmas and other holiday movies. 💛 Hallmark Channel movies (most stream on Peacock). Turn on both for Hallmark Christmas movies.</p>
    <h4>Mood</h4><div class="chips">${MOODS.map(m => `<button class="chip ${f.mood===m.k?'on':''}" data-mood="${m.k}">${m.l}</button>`).join('')}</div>
    <h4>Genres</h4><div class="chips">${Object.entries(GENRES).map(([g,n]) => `<button class="chip ${f.genres.includes(+g)?'on':''}" data-g="${g}">${n}</button>`).join('')}</div>
    <h4>Maximum runtime</h4><div class="chips">${RUNTIMES.map(([v,l]) => `<button class="chip ${+f.rt===v?'on':''}" data-rt="${v}">${l}</button>`).join('')}</div>
@@ -1375,6 +1416,7 @@ function openFilters(){
    <p class="small muted">A movie matches if it has any of the chosen moods or genres. 💘 RomCom means a comedy that is also a romance.</p>
    <div class="sheetfoot"><button class="btn" id="fReset">Reset</button><button class="btn primary" id="fApply">Show movies</button></div>`;
   const bind = sh => {
+    $$('[data-th]', sh).forEach(b => b.onclick = () => { f[b.dataset.th] = !f[b.dataset.th]; redraw(); });
     $$('[data-mood]', sh).forEach(b => b.onclick = () => { f.mood = f.mood === b.dataset.mood ? '' : b.dataset.mood; redraw(); });
     $$('[data-g]', sh).forEach(b => b.onclick = () => { const g = +b.dataset.g; f.genres = f.genres.includes(g) ? f.genres.filter(x => x !== g) : [...f.genres, g]; redraw(); });
     $$('[data-rt]', sh).forEach(b => b.onclick = () => { f.rt = +b.dataset.rt; redraw(); });
