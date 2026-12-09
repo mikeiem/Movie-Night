@@ -255,6 +255,13 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--li
 .rb button.on[data-s=none]{background:var(--s3);border-color:var(--mu);color:var(--tx)}
 .rb.tight{gap:4px}.rb.tight button{min-width:40px;padding:0 7px}.rb.tight button[data-s=none]{font-size:12.5px;padding:0 6px}
 .whorow.tight{grid-template-columns:52px 1fr;gap:6px}
+.seenctl{display:grid;gap:6px;min-width:0}
+.seenctl .rb{margin:0;display:grid;gap:6px}
+.sr1{grid-template-columns:1fr 1fr}
+.sr2{grid-template-columns:repeat(3,auto)}
+.seenctl .rb button{min-width:0;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr2.dim button:not(.on){opacity:.6}
+.whorow.sr-row{align-items:start;grid-template-columns:56px 1fr}.whorow.sr-row b{padding-top:11px}
 .gcell .gb button.on.love{background:rgba(255,209,102,.28);border-color:#ffd166;font-size:13px;letter-spacing:-2px}
 .tagline{font-style:italic;color:#c9c9dc;font-size:14px;line-height:1.3}
 .ends{font-size:13px;color:var(--mu)}
@@ -433,6 +440,21 @@ const personsOf = mode => mode==='both' ? ['a','b'] : [mode];
 const now = () => Date.now();
 const LIKE = s => s === 'like' || s === 'love';
 const ICON = {love:'👍👍', like:'👍', dislike:'👎', seen:'👁️', no:'🚫'};
+/* Seen and how-was-it are two questions: a rating always means seen; 'seen' alone means seen with no rating yet. */
+const SEENISH = s => s === 'seen' || s === 'love' || s === 'like' || s === 'dislike';
+const RATES = [['love','👍👍 Loved','Loved it'],['like','👍 Liked','Liked it'],['dislike',"👎 Didn't","Didn't like it"]];
+function nextSeen(cur, tap){
+  if (tap === 'seen') return SEENISH(cur) ? '' : 'seen';
+  if (tap === 'none') return '';
+  if (tap === 'no') return cur === 'no' ? '' : 'no';
+  return cur === tap ? 'seen' : tap;
+}
+function seenCtl(cur, attr, opt={}){
+  const seen = SEENISH(cur), who = opt.who ? opt.who + ': ' : '';
+  const b = (s, label, on, al) => `<button ${attr} data-s="${s}" class="${on?'on':''}" aria-pressed="${on}" aria-label="${esc(who + al)}">${label}</button>`;
+  return `<div class="seenctl"><div class="rb sr1">${b('seen', seen ? '👁️ Seen it ✓' : '👁️ Seen it', seen, 'Seen it')}${opt.no ? b('no', '🚫 Not interested', cur === 'no', 'Not interested') : b('none', 'Not seen', !cur, 'Not seen')}</div>`
+    + `<div class="rb sr2${seen ? '' : ' dim'}">${RATES.map(([s,l,al]) => b(s, l, cur === s, al)).join('')}</div></div>`;
+}
 const endsAt = rt => rt ? new Date(now() + (rt + 3)*6e4).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : '';
 const langName = l => { try { return new Intl.DisplayNames(['en'], {type:'language'}).of(l); } catch(e) { return l; } };
 const initials = n => String(n || '').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('');
@@ -1092,22 +1114,24 @@ function act(a){
 function openSeen(c){
   const m = c.d, persons = personsOf(deckCtx.mode);
   const sel = {a: persons.includes('a') ? 'seen' : '', b: persons.includes('b') ? 'seen' : ''};
-  const opts = [['love','👍👍','Loved it'],['like','👍','Liked it'],['dislike','👎',"Didn't like it"],['seen','👁️','Seen, no opinion'],['', 'Not seen','Not seen']];
+
   const commit = vals => {
     const sn = snapshot(); P.forEach(p => { if (vals[p]) setStatus(p, m, vals[p]); });
     removeCurrent(); save(); closeSheet(); renderPick(); toast(`Saved ${m.ti}`, () => restore(sn));
   };
   openSheet(`<div class="grab"></div><h2>${esc(m.ti)}</h2><p class="muted" style="margin:0">Watched it together? One tap:</p>
     <div class="quick"><button class="btn" data-q="love">👍👍 Both loved it</button><button class="btn" data-q="like">👍 Both liked it</button></div>
-    <p class="muted small" style="margin:14px 0 0">Or say how each of you felt:</p>
-    ${P.map(p => `<div class="whorow tight"><b>${esc(nm(p))}</b><div class="rb tight" style="margin:0">${opts.map(([s,l,al]) => `<button data-p="${p}" data-s="${s||'none'}" class="${sel[p]===s?'on':''}" aria-label="${esc(nm(p))}: ${al}">${l}</button>`).join('')}</div></div>`).join('')}
-    <p class="small muted">👍👍 means you really loved it. Loved movies count extra when the app picks movies for you.</p>
+    <p class="muted small" style="margin:14px 0 0">Or for each of you: have you seen it, and how was it?</p>
+    ${P.map(p => `<div class="whorow sr-row"><b>${esc(nm(p))}</b><div data-ctl="${p}">${seenCtl(sel[p], `data-p="${p}"`, {who:nm(p)})}</div></div>`).join('')}
+    <p class="small muted">Tapping Loved, Liked or Didn't also marks it seen. 👍👍 Loved movies count extra when the app picks movies for you.</p>
     <div class="sheetfoot"><button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="seenSave">Save</button></div>`, sh => {
     $$('[data-q]', sh).forEach(b => b.onclick = () => commit({a:b.dataset.q, b:b.dataset.q}));
-    $$('[data-p]', sh).forEach(b => b.onclick = () => {
-      sel[b.dataset.p] = b.dataset.s === 'none' ? '' : b.dataset.s;
-      $$(`[data-p="${b.dataset.p}"]`, sh).forEach(x => x.classList.toggle('on', x === b));
+    const bindCtl = p => $$(`[data-p="${p}"]`, sh).forEach(b => b.onclick = () => {
+      sel[p] = nextSeen(sel[p], b.dataset.s);
+      const box = $(`[data-ctl="${p}"]`, sh); box.innerHTML = seenCtl(sel[p], `data-p="${p}"`, {who:nm(p)}); bindCtl(p);
+      const f = $(`[data-p="${p}"][data-s="${b.dataset.s}"]`, box); if (f) f.focus();
     });
+    P.forEach(bindCtl);
     $('#seenSave', sh).onclick = () => { if (!sel.a && !sel.b) { closeSheet(); return; } commit(sel); };
   });
 }
@@ -1243,7 +1267,7 @@ async function openDetail(id, from, stack){
     <button class="btn primary" style="width:100%;margin-top:14px;min-height:56px" id="dTonight">🍿 We'll watch this tonight</button>
     <button class="btn" style="width:100%;margin-top:8px" id="dSave" aria-pressed="${!!S.saved[d.id]}">${S.saved[d.id] ? '🔖 Saved for later ✓' : '🔖 Save for later'}</button>
     <h4>Add to our lists</h4>
-    ${P.map(p => { const cur = S.people[p][d.id] && S.people[p][d.id].s; return `<div class="whorow"><b>${esc(nm(p))}</b><div class="rb" style="margin:0">${[['love','👍👍 Loved'],['like','👍 Liked'],['dislike',"👎 Didn't"],['seen','👁️ Seen']].map(([s,l]) => `<button data-dp="${p}" data-s="${s}" class="${cur===s?'on':''}" aria-pressed="${cur===s}">${l}</button>`).join('')}</div></div>`; }).join('')}
+    ${P.map(p => { const cur = S.people[p][d.id] && S.people[p][d.id].s; return `<div class="whorow sr-row"><b>${esc(nm(p))}</b>${seenCtl(cur, `data-dp="${p}"`, {who:nm(p), no:cur === 'no'})}</div>`; }).join('')}
     <div class="quick"><button class="btn" id="dBothLove">👍👍 Both loved it</button><button class="btn" id="dBoth">👍 Both liked it</button></div>
     ${more.length ? `<h4>More like this</h4><div class="mlt">${more.map(m => `<button data-more="${m.id}" aria-label="${esc(m.ti)}"><div class="mp">${img(m.p,'w185',m.ti)}</div><div class="mt">${esc(m.ti)}</div></button>`).join('')}</div>` : ''}
     <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Close</button></div>`;
@@ -1256,7 +1280,7 @@ async function openDetail(id, from, stack){
       save(); markStale(); redraw(); toast(on ? `Saved ${d.ti} for later` : `Removed ${d.ti} from Saved`);
       if (S.tab === 'pick') renderPick();
     };
-    $$('[data-dp]', sh).forEach(x => x.onclick = () => { const p = x.dataset.dp, cur = S.people[p][d.id] && S.people[p][d.id].s; setStatus(p, d, cur === x.dataset.s ? '' : x.dataset.s); save(); markStale(); redraw(); toast(cur === x.dataset.s ? `Removed from ${nm(p)}'s list` : `Saved to ${nm(p)}'s list`); });
+    $$('[data-dp]', sh).forEach(x => x.onclick = () => { const p = x.dataset.dp, cur = S.people[p][d.id] && S.people[p][d.id].s, next = nextSeen(cur, x.dataset.s); setStatus(p, d, next); save(); markStale(); redraw(); toast(next ? `Saved to ${nm(p)}'s list` : `Removed from ${nm(p)}'s list`); });
     $('#dBoth', sh).onclick = () => { P.forEach(p => setStatus(p, d, 'like')); save(); markStale(); redraw(); toast(`Saved to both lists`); };
     $('#dBothLove', sh).onclick = () => { P.forEach(p => setStatus(p, d, 'love')); save(); markStale(); redraw(); toast(`👍👍 Saved to both lists as loved`); };
     $$('[data-more]', sh).forEach(x => x.onclick = () => openDetail(+x.dataset.more, from, stack.concat({id:d.id, from})));
@@ -1478,7 +1502,7 @@ function rateBtns(p, m, grid){
   const cur = S.people[p][m.id] && S.people[p][m.id].s;
   if (grid) return `<button data-rate="like" data-cyc="1" data-s="like" data-id="${m.id}" class="${LIKE(cur)?'on':''}${cur==='love'?' love':''}" aria-label="${cur==='love' ? 'Loved it (tap to clear)' : cur==='like' ? 'Liked it (tap again for loved it)' : 'Liked it'}" aria-pressed="${LIKE(cur)}">${cur==='love' ? '👍👍' : '👍'}</button>`
     + [['dislike','👎',"Didn't like"],['seen','👁️','Seen']].map(([s,e,l]) => `<button data-rate="${s}" data-s="${s}" data-id="${m.id}" class="${cur===s?'on':''}" aria-label="${l}" aria-pressed="${cur===s}">${e}</button>`).join('');
-  return `<div class="rb">${[['love','👍👍 Loved'],['like','👍 Liked'],['dislike',"👎 Didn't"],['seen','👁️ Seen'],['no','🚫 Not interested']].map(([s,l]) => `<button data-rate="${s}" data-s="${s}" data-id="${m.id}" class="${cur===s?'on':''}" aria-pressed="${cur===s}">${l}</button>`).join('')}</div>`;
+  return `<div style="margin-top:8px">${seenCtl(cur, `data-rate data-id="${m.id}"`, {no:true})}</div>`;
 }
 function otherBadge(p, id){
   const o = p === 'a' ? 'b' : 'a', e = S.people[o][id];
@@ -1495,8 +1519,8 @@ function rowHTML(p, m){
 function bindRate(root, rerender){
   $$('[data-rate]', root).forEach(b => b.onclick = () => {
     const p = S.listP, id = +b.dataset.id, m = known.get(id) || Object.assign({id}, S.people[p][id]);
-    const cur = S.people[p][id] && S.people[p][id].s, s = b.dataset.rate;
-    const next = b.dataset.cyc ? (cur === 'like' ? 'love' : cur === 'love' ? '' : 'like') : cur === s ? '' : s;
+    const cur = S.people[p][id] && S.people[p][id].s, s = b.dataset.rate || b.dataset.s;
+    const next = b.dataset.cyc ? (cur === 'like' ? 'love' : cur === 'love' ? '' : 'like') : b.dataset.rate ? (cur === s ? '' : s) : nextSeen(cur, s);
     setStatus(p, m, next); save();
     markStale(); // tastes changed: rebuild next time Pick opens
     $$('[data-lp]').forEach(x => x.textContent = nm(x.dataset.lp) + ' · ' + Object.keys(S.people[x.dataset.lp]).length);

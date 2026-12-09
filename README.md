@@ -20,7 +20,7 @@ Use your phone to *find* the movie, then watch it on your TV.
    The popular list comes from TMDB: its popularity ranking of movies streaming on your services, or its trending-this-week list for all services. It is not Netflix's or Prime's own Top 10, which they don't offer to apps.
 8. **Search any movie** (🔍) to see where it streams and how well it fits each of you and both of you, then add it to his, her or both lists, or choose it for tonight.
 
-Filter by mood (including 💘 RomCom: comedies that are also romances) or genre, maximum runtime and decade. Two collection filters narrow the picks to **🎄 Holidays** (Christmas and other holiday movies) or **💛 Hallmark** (Hallmark Channel movies, which mostly stream on Peacock); turn on both for Hallmark Christmas movies. **Seen it** (with one-tap *Both loved it* and *Both liked it*) and **No thanks** keep movies out of future suggestions. **ℹ️ More** adds the full cast and *More like this*.
+Filter by mood (including 💘 RomCom: comedies that are also romances) or genre, maximum runtime and decade. Two collection filters narrow the picks to **🎄 Holidays** (Christmas and other holiday movies) or **💛 Hallmark** (Hallmark Channel movies, which mostly stream on Peacock); turn on both for Hallmark Christmas movies. **Seen it** (with one-tap *Both loved it* and *Both liked it*, or for each person: seen or not seen, then loved, liked or didn't like) and **No thanks** keep movies out of future suggestions. **ℹ️ More** adds the full cast and *More like this*.
 
 ### How picks are chosen
 
