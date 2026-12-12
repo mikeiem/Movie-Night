@@ -255,6 +255,14 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--li
 .rb button.on[data-s=none]{background:var(--s3);border-color:var(--mu);color:var(--tx)}
 .rb.tight{gap:4px}.rb.tight button{min-width:40px;padding:0 7px}.rb.tight button[data-s=none]{font-size:12.5px;padding:0 6px}
 .whorow.tight{grid-template-columns:52px 1fr;gap:6px}
+.steps{padding-left:22px;margin:10px 0;line-height:1.55;font-size:14.5px}
+.steps li{margin-bottom:10px}
+.kf{display:grid;gap:8px;margin-top:8px}
+.kfrow{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.kfk{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.kfv{font-weight:650;word-break:break-word;user-select:all;-webkit-user-select:all}
+.kfv.long{font-weight:500;font-size:13.5px;line-height:1.4}
+.kft{grid-column:1/-1;font-size:12.5px;color:var(--mu);line-height:1.4}
 .seenctl{display:grid;gap:6px;min-width:0}
 .seenctl .rb{margin:0;display:grid;gap:6px}
 .sr1{grid-template-columns:1fr 1fr}
@@ -972,8 +980,9 @@ function welcomeHTML(){
   return `<div class="card-s"><h3>👋 Welcome to Movie Night</h3>
   <p class="muted">Two people each list movies they've liked. The app then suggests movies for one of you or for both of you, only from the streaming services you have.</p>
   <ol class="small" style="padding-left:20px;line-height:1.6">
-   <li>The app gets movie data and streaming info from TMDB, which needs a free key. Create a free account at <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a>, then open <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Settings → API</a> and copy your <b>API Key</b> or <b>API Read Access Token</b>.</li>
-   <li>Paste it here. It stays on this device only.</li></ol>
+   <li>The app gets movie data and streaming info from TMDB (The Movie Database), which needs a free key. Getting one takes about 5 minutes, and TMDB asks a few questions on a form. <b>The guide below tells you exactly what to type</b>, with copy buttons.</li>
+   <li>Paste the key here. It stays on this device only.</li></ol>
+  <button class="btn primary" id="wHelp" style="width:100%;margin-bottom:10px;min-height:52px">🔑 How to get your free key, step by step</button>
   <div class="row"><input type="password" id="wKey" placeholder="Paste your TMDB key" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary" id="wSave">Save</button></div>
   <p class="small muted" style="margin-bottom:0">Did your partner send you a sync link with the key included? Just open that link on this phone.</p></div>`;
 }
@@ -1038,6 +1047,7 @@ function bindPick(){
   $$('[data-act]', el).forEach(b => b.onclick = () => act(b.dataset.act));
   const pl = $('#plot', el); if (pl) pl.onclick = () => pl.classList.toggle('open');
   const ws = $('#wSave', el); if (ws) ws.onclick = async () => { await saveKey($('#wKey').value); };
+  const wh = $('#wHelp', el); if (wh) wh.onclick = openKeyHelp;
   const wk = $('#wKey', el); if (wk) wk.onkeydown = e => { if (e.key === 'Enter') ws.click(); };
   $$('[data-pend]', el).forEach(card => {
     const id = +card.dataset.pend, h = S.history.find(x => x.id === id && !x.done);
@@ -1604,7 +1614,7 @@ function renderSettings(){
   <div class="hsec">Movie database (TMDB)</div>
   <div class="card-s"><p class="small muted" style="margin-top:0">Key: <b>${keyState}</b>. It's free from <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org → Settings → API</a>. Paste the <b>API Key</b> or the <b>API Read Access Token</b>. It is kept only on this device.</p>
    <div class="row"><input type="password" id="sKey" placeholder="${S.key ? 'Paste a new key to replace it' : 'Paste your TMDB key'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="sKeySave">Save</button></div>
-   ${S.key ? '<div class="row" style="margin-top:10px"><button class="btn small ghost danger" id="sKeyDel">Remove key</button></div>' : ''}</div>
+   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn small" id="sKeyHelp">🔑 How to get a key, step by step</button>${S.key ? '<button class="btn small ghost danger" id="sKeyDel">Remove key</button>' : ''}</div></div>
   <div class="hsec">Rotten Tomatoes & IMDb scores (optional)</div>
   <div class="card-s"><p class="small muted" style="margin-top:0">Key: <b>${S.omdb ? `Saved (…${esc(S.omdb.slice(-4))})` : 'Not set'}</b>. TMDB doesn't have Rotten Tomatoes scores, so Movie Night can get them from OMDb. A free key gives 1,000 lookups a day: open <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">omdbapi.com → API Key</a>, choose <b>FREE</b>, enter your email, then click the activation link they email you. Without a key, the 🍅 button opens the movie on Rotten Tomatoes instead.</p>
    <div class="row"><input type="password" id="oKey" placeholder="${S.omdb ? 'Paste a new key to replace it' : 'Paste your OMDb key'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="oKeySave">Save</button></div>
@@ -1622,6 +1632,7 @@ function renderSettings(){
   $$('[data-svc]', el).forEach(i => i.onchange = () => { S.services[i.dataset.svc] = i.checked; save(); markStale(); });
   $('#sKeySave', el).onclick = async () => { if (await saveKey($('#sKey', el).value)) renderSettings(); };
   $('#sKey', el).onkeydown = e => { if (e.key === 'Enter') $('#sKeySave', el).click(); };
+  $('#sKeyHelp', el).onclick = openKeyHelp;
   const kd = $('#sKeyDel', el); if (kd) kd.onclick = () => { if (confirm('Remove the TMDB key from this device?')) { S.key = ''; save(); memo.clear(); markStale(); renderSettings(); } };
   $('#oKeySave', el).onclick = async () => { if (await saveOmdb($('#oKey', el).value)) renderSettings(); };
   $('#oKey', el).onkeydown = e => { if (e.key === 'Enter') $('#oKeySave', el).click(); };
@@ -1675,6 +1686,49 @@ async function decode(code){
   return JSON.parse(new TextDecoder().decode(raw));
 }
 const baseURL = () => location.href.split('#')[0];
+/* step-by-step help for TMDB's API key form, with ready-to-copy answers */
+const KEYFORM = () => [
+  ['Type of Use', 'Personal', "Pick Personal. If it isn't in the list, pick the closest non-business choice (such as Other). Don't pick a business or commercial option."],
+  ['Application Name', 'Movie Night', ''],
+  ['Application URL', 'https://mikeiem.github.io/Movie-Night/', 'The web address of this app.'],
+  ['Application Summary', "Personal, non-commercial use. I use Movie Night, a free web app, so my family can pick a movie to watch together at home. It uses the TMDB API to search for movies and show their details, posters, cast, trailers and which streaming services they are on, and to suggest movies similar to ones we liked. The key is only used on our own phones and computers. Nothing is sold, there are no ads, and the app credits TMDB as the source of the data.", "This is the question people get wrong. A short answer like \"movies\" gets the error \"please elaborate on how you plan to use our API\". Copy this whole paragraph."],
+];
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch(e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(_) {} ta.remove(); return ok;
+  }
+}
+function openKeyHelp(){
+  const f = KEYFORM();
+  openSheet(`<div class="grab"></div><h2>🔑 Get your free TMDB key</h2>
+   <p class="small muted" style="margin-top:0">Takes about 5 minutes. Keep this page open in one tab and TMDB in another, and copy each answer across.</p>
+   <ol class="steps">
+    <li><b>Make a free account</b> at <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org/signup</a>. Check your email and click TMDB's link to confirm the account, then log in.</li>
+    <li><b>Open the API page:</b> <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Settings → API</a> (or tap your profile picture, then Settings, then API). Click <b>Create</b> or <b>click here</b> to request a key.</li>
+    <li>If it asks what kind of key, choose <b>Developer</b>, then accept the terms of use.</li>
+    <li><b>Fill in the form</b> with these answers:
+     <div class="kf">${f.map(([k, v, tip], i) => `<div class="kfrow"><div class="kfk">${esc(k)}</div><div class="kfv${v.length > 60 ? ' long' : ''}">${esc(v)}</div>
+      <button class="btn small" data-kcopy="${i}" aria-label="Copy the answer for ${esc(k)}">📋 Copy</button>${tip ? `<div class="kft">${esc(tip)}</div>` : ''}</div>`).join('')}
+      <div class="kfrow"><div class="kfk">Your name, email, phone and address</div><div class="kft" style="grid-column:1/-1">Type your own real details. TMDB asks everyone for them, and fake details can get the request turned down. Movie Night never sees them.</div></div>
+     </div></li>
+    <li>Click <b>Submit</b>. The key usually appears right away on the same API page.</li>
+    <li><b>Copy the key:</b> either the <b>API Key</b> (32 letters and numbers) or the much longer <b>API Read Access Token</b>. Either one works. Paste it below.</li>
+   </ol>
+   <div class="row"><input type="password" id="hKey" placeholder="Paste your TMDB key" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary" id="hSave">Save</button></div>
+   <p class="small muted"><b>Still turned down?</b> Check that every box is filled in and that the summary is the whole paragraph, then submit again. If TMDB shows an error message, it says which box to fix. It's free and there's no limit on trying again.</p>
+   <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Close</button></div>`, sh => {
+    $$('[data-kcopy]', sh).forEach(b => b.onclick = async () => {
+      const [k, v] = f[+b.dataset.kcopy];
+      if (await copyText(v)) { b.textContent = '✓ Copied'; setTimeout(() => { b.textContent = '📋 Copy'; }, 1800); toast(`${k} copied. Paste it on TMDB's form.`); }
+      else toast("Couldn't copy. Press and hold the text to select it instead.");
+    });
+    const hs = async () => { if (await saveKey($('#hKey', sh).value)) { closeSheet(); if (S.tab === 'settings') renderSettings(); } };
+    $('#hSave', sh).onclick = hs;
+    $('#hKey', sh).onkeydown = e => { if (e.key === 'Enter') hs(); };
+  });
+}
 async function shareLink(){
   const code = await encode(packData($('#incKey').checked, true));
   const url = baseURL() + '#sync=' + code;

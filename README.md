@@ -36,9 +36,15 @@ Your lists are saved on your device. In Settings you can export them as a file o
 
 Movie details and streaming availability (US) come from [TMDB](https://www.themoviedb.org/). TMDB needs a **free key**:
 
-1. Create a free account at [themoviedb.org](https://www.themoviedb.org/signup).
-2. Go to **Settings → API** and copy your *API Key* or *API Read Access Token*.
-3. Paste it into Movie Night. It's stored only on your device and sent only to TMDB.
+1. Create a free account at [themoviedb.org](https://www.themoviedb.org/signup) and confirm your email.
+2. Go to **Settings → API**, click **Create**, choose **Developer** and accept the terms.
+3. Fill in the form. Movie Night's **🔑 How to get your free key** guide (on the welcome screen and in Settings) has copy buttons for each answer:
+   - **Type of Use:** Personal
+   - **Application Name:** Movie Night
+   - **Application URL:** https://mikeiem.github.io/Movie-Night/
+   - **Application Summary:** a few sentences saying it's for personal, non-commercial use at home. A short answer gets the error "please elaborate on how you plan to use our API". The guide has a ready-made paragraph.
+   - Your own real name, email, phone and address.
+4. Copy your *API Key* or *API Read Access Token* and paste it into Movie Night. It's stored only on your device and sent only to TMDB.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
