@@ -13,7 +13,7 @@ Use your phone to *find* the movie, then watch it on your TV.
 1. **Each of you lists movies you've watched**: 👍👍 loved it, 👍 liked, 👎 disliked or just seen. Loved movies count extra when the app picks. Quick rate shows well-known movies to tap through fast.
 2. **Choose who it's for:** *For him*, *For her*, or *Both of us*. In *Both* mode, movies that fit both of your tastes rank first.
 3. **Flip through suggestions** that are streaming on your services right now. Tap **Next** (or swipe left) for the next one, and swipe right to go back. Each one shows the poster, year, runtime, age rating, language, genres, the story, the director, writers and top cast, scores (TMDB, IMDb, and Rotten Tomatoes and Metacritic with an optional free OMDb key), a ▶ trailer, what time it would end if you start now, where it streams, and *why* it was picked (for example "because you both loved Inception").
-4. Not sure yet? Tap the 🔖 on the poster to **save it for later** and keep looking. The 🔖 button next to Popular shows what you saved, so you can compare and choose.
+4. Not sure yet? Tap the 📌 on the poster to put it on the **watch list** and keep looking.
 5. Tap **We'll watch this**. It's saved as tonight's pick, and the app shows which service has it and how to find it on your TV.
 6. **After the movie, rate it**: 👍👍, 👍 or 👎 from each of you on the Pick screen. The ratings go into *Our movies* automatically and make the next picks better. Unrated picks wait on a "Rate what you watched" card.
 7. **🔥 Popular** shows the 200 most popular movies right now: on all your services, on just one (tap Netflix, Prime Video and so on), or on every service. Scroll the list and tap one to see where it streams and how well it fits each of you.
@@ -27,6 +27,18 @@ Filter by mood (including 💘 RomCom: comedies that are also romances) or genre
 Each suggestion is scored for each person: how close it is to movies they liked (loved ones count most), the genres they like and dislike, and a rating weighted by how many people voted. It loses points for things that usually feel off: a genre the person never watches or dislikes (horror, animation and so on), subtitles for someone who only likes English-language movies, or a movie much older than anything they like. In *Both of us*, the person it fits less counts most. Suggestions that come from the same liked movie are spread out for variety.
 
 Default services: Netflix, YouTube TV, Prime Video, Apple TV+, Disney+, Hulu, Paramount+, HBO Max and Peacock. Turn each one on or off in Settings.
+
+## Watch lists
+
+Each of you has a watch list for movies friends or TikTok told you to see. Tap 🔍, find the movie and tap **+ (name)'s list**. You can also note who told you about it.
+
+Every movie shows **📍 Where to watch** at the top:
+- your own streaming services, as buttons that open the service
+- other streaming services that have it
+- where to rent or buy it
+- whether it isn't out yet
+
+Tap **📌** next to Popular, or **📌 Watch list** in Our movies, to see the lists: his, hers, or all of them. Each movie shows where to watch it. Once someone marks a movie as seen, it comes off their list.
 
 ## Sharing between two phones
 
@@ -59,7 +71,7 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 | `B` or `←` | Back |
 | `W` or `Enter` | We'll watch this |
 | `S` | Seen it |
-| `M` | Save for later |
+| `M` | Add to watch list |
 | `X` | No thanks (not interested) |
 | `I` | More about this movie (cast, trailer, scores, fit) |
 | `F` | Filters |

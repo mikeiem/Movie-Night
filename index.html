@@ -255,6 +255,20 @@ textarea{width:100%;min-height:80px;border-radius:14px;border:1px solid var(--li
 .rb button.on[data-s=none]{background:var(--s3);border-color:var(--mu);color:var(--tx)}
 .rb.tight{gap:4px}.rb.tight button{min-width:40px;padding:0 7px}.rb.tight button[data-s=none]{font-size:12.5px;padding:0 6px}
 .whorow.tight{grid-template-columns:52px 1fr;gap:6px}
+.wbox{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.wh{font-weight:750;font-size:15px;margin-bottom:8px}
+.wline{font-size:13.5px;margin-top:7px;line-height:1.35}
+.wnone{font-size:13.5px;color:var(--mu);line-height:1.35}
+.wmore{display:inline-block;margin-top:9px}
+a.svc{text-decoration:none}
+.wlbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wlb{min-height:48px;font-size:14px;padding:0 6px}
+.wlb.on{background:#3a2440;border-color:var(--ac);color:var(--tx)}
+.wby{display:block;margin-top:10px;font-size:13px;color:var(--mu)}
+.wby input{margin-top:5px}
+.wrow{align-items:flex-start}
+.srow .wpx{display:block}
+.srow .wpx .wline,.srow .wpx .wnone{font-size:12px;margin-top:4px}
 .steps{padding-left:22px;margin:10px 0;line-height:1.55;font-size:14.5px}
 .steps li{margin-bottom:10px}
 .kf{display:grid;gap:8px;margin-top:8px}
@@ -428,6 +442,8 @@ function load(){
       m.services = Object.assign(defaults().services, s.services);
       m.filters = Object.assign(defaults().filters, s.filters);
       if (!m.saved || typeof m.saved !== 'object') m.saved = {};
+      /* older versions had one shared "saved for later" list: put those movies on both watch lists */
+      for (const e of Object.values(m.saved)) if (e && (!e.w || typeof e.w !== 'object')) e.w = {a:e.t || 1, b:e.t || 1};
       if (typeof m.omdb !== 'string') m.omdb = '';
       return m;
     }
@@ -568,13 +584,14 @@ function saveDet(){
     try { localStorage.setItem(DETK, JSON.stringify(DET)); } catch(e) { DET = {}; try{localStorage.removeItem(DETK);}catch(_){} }
   }, 400);
 }
-const DV = 2;
+const DV = 3;
 async function getDetails(id){
   const c = DET[id];
   if (c && c.d.v === DV && now() - c.t < 2*864e5) return c.d;
   const m = await api('/movie/' + id, {append_to_response:'watch/providers,release_dates,credits,videos,external_ids'});
   const wp = (m['watch/providers'] && m['watch/providers'].results && m['watch/providers'].results.US) || {};
   const provs = [...(wp.flatrate||[]), ...(wp.ads||[]), ...(wp.free||[])].map(p => [p.provider_id, p.provider_name]);
+  const rent = [...new Set([...(wp.rent||[]), ...(wp.buy||[])].map(p => p.provider_name))];
   let cert = '';
   const rd = ((m.release_dates && m.release_dates.results) || []).find(r => r.iso_3166_1 === 'US');
   if (rd) { const pick = rd.release_dates.find(x => x.certification && x.type===3) || rd.release_dates.find(x => x.certification); cert = pick ? pick.certification : ''; }
@@ -584,7 +601,7 @@ async function getDetails(id){
   const wri = [...new Set(crew.filter(x => x.job === 'Screenplay' || x.job === 'Writer').map(x => x.name))].slice(0, 3);
   const vids = ((m.videos && m.videos.results) || []).filter(v => v.site === 'YouTube' && v.key);
   const tr = vids.find(v => v.type === 'Trailer' && v.official) || vids.find(v => v.type === 'Trailer') || vids.find(v => v.type === 'Teaser');
-  const d = Object.assign(lite(m), {v:DV, rt:m.runtime||0, cert, provs, link:wp.link||'', tag:m.tagline||'', cast, dir, wri,
+  const d = Object.assign(lite(m), {v:DV, rt:m.runtime||0, cert, provs, rent, rd:m.release_date||'', link:wp.link||'', tag:m.tagline||'', cast, dir, wri,
     tr:tr ? tr.key : '', imdb:(m.external_ids && m.external_ids.imdb_id) || m.imdb_id || '', col:m.belongs_to_collection ? m.belongs_to_collection.name : ''});
   DET[id] = {t:now(), d}; saveDet();
   return d;
@@ -653,6 +670,31 @@ function castHTML(d, n){
   if (!c.length) return '';
   return `<div class="lbl2">Top cast</div><div class="cast">${c.map(([name, ch, pp]) => `<div class="cm"><div class="ci">${img(pp, 'w185', initials(name))}</div><div style="min-width:0"><div class="cn">${esc(name)}</div><div class="cr">${ch ? esc(ch) : '&nbsp;'}</div></div></div>`).join('')}</div>`;
 }
+/* ====== watch lists: one per person, for movies friends or TikTok told you to see ====== */
+const onWL = (id, p) => !!(S.saved[id] && S.saved[id].w && S.saved[id].w[p]);
+const wlCount = p => Object.values(S.saved).filter(e => e.w && (p ? e.w[p] : true)).length;
+function wlSet(m, p, on){
+  let e = S.saved[m.id];
+  if (on) {
+    if (!e) e = S.saved[m.id] = {t:now(), ti:m.ti, y:m.y, p:m.p ?? null, g:m.g || [], l:m.l || '', w:{}, by:''};
+    e.w = e.w || {}; e.w[p] = now();
+  } else if (e && e.w) { delete e.w[p]; if (!Object.keys(e.w).length) delete S.saved[m.id]; }
+}
+/* service links open the app's own search for the title where the service allows it */
+const svcLinks = (svcs, title) => svcs.map(k => { const s = SVC[k]; return `<a class="svc" style="--c:${s.c};--f:${s.f||'#fff'}" href="${s.url}${s.home ? '' : encodeURIComponent(title)}" target="_blank" rel="noopener">${esc(s.n)} ›</a>`; }).join('');
+function whereHTML(d, compact){
+  const svcs = servicesOf(d);
+  const other = [...new Set((d.provs||[]).map(([pid,name]) => { const k = (PROV && PROV[pid]) || svcFor(name); return k && S.services[k] ? null : name; }).filter(Boolean))];
+  const rent = d.rent || [], out = [];
+  const soon = d.rd && d.rd > new Date().toISOString().slice(0,10);
+  if (svcs.length) out.push(`<div class="streams">${svcLinks(svcs, d.ti)}</div>`);
+  else if (other.length || rent.length) out.push(`<div class="wnone">Not on your streaming services</div>`);
+  if (other.length) out.push(`<div class="wline">📺 ${svcs.length ? 'Also streaming on' : 'Streaming on'} ${esc(other.slice(0, compact ? 3 : 6).join(', '))}</div>`);
+  if (rent.length) out.push(`<div class="wline">💵 Rent or buy: ${esc(rent.slice(0, compact ? 3 : 6).join(', '))}</div>`);
+  if (!svcs.length && !other.length && !rent.length) out.push(`<div class="wnone">${soon ? `Not out yet. Comes out ${esc(new Date(d.rd + 'T12:00').toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'}))}.` : +d.y >= new Date().getFullYear() - 1 ? 'Not streaming or for rent in the US yet. It may still be in theaters.' : 'Not streaming or for rent in the US right now.'}</div>`);
+  if (!compact && d.link) out.push(`<a class="small wmore" href="${esc(d.link)}" target="_blank" rel="noopener">All prices and options (JustWatch via TMDB) ›</a>`);
+  return out.join('');
+}
 function servicesOf(d){
   const set = new Set();
   (d.provs||[]).forEach(([id,name]) => { const k = (PROV && PROV[id]) || svcFor(name); if (k && S.services[k]) set.add(k); });
@@ -713,6 +755,7 @@ function topGenres(persons, profs){
 }
 function setStatus(p, m, s){
   const id = m.id;
+  if (s && S.saved[id] && S.saved[id].w && S.saved[id].w[p]) wlSet({id}, p, false); // seen it or not interested: off their watch list
   if (!s) { delete S.people[p][id]; return; }
   S.people[p][id] = {s, t:now(), ti:m.ti || m.title, y:m.y || (m.release_date||'').slice(0,4), p:m.p ?? m.poster_path ?? null, g:m.g || m.genre_ids || [],
     l:m.l || m.original_language || (DET[id] && DET[id].d.l) || ''};
@@ -961,7 +1004,7 @@ function renderPick(){
   const modes = [['a', `For ${nm('a')}`, 'ma'], ['b', `For ${nm('b')}`, 'mb'], ['both', 'Both of us', 'mboth']];
   const fs = filterSummary();
   const ns = Object.keys(S.saved).length;
-  let h = `<div class="findrow"><button class="searchbar" id="pSearch" aria-label="Search any movie">🔍 <span>Search any movie…</span></button><button class="btn popbtn" id="pPop" title="Most popular movies right now (T)">🔥 Popular</button>${ns ? `<button class="btn savedbtn" id="pSaved" title="Saved for later" aria-label="Saved for later: ${ns}">🔖 ${ns}</button>` : ''}</div>`;
+  let h = `<div class="findrow"><button class="searchbar" id="pSearch" aria-label="Search any movie">🔍 <span>Search any movie…</span></button><button class="btn popbtn" id="pPop" title="Most popular movies right now (T)">🔥 Popular</button><button class="btn savedbtn" id="pSaved" title="Watch lists" aria-label="Watch lists: ${ns} movies">📌${ns ? ' ' + ns : ''}</button></div>`;
   h += pendingPicks().map(pendingHTML).join('');
   h += `<div class="seg" role="tablist" aria-label="Who is it for">${modes.map(([k,l,c]) => `<button role="tab" class="${c} ${S.mode===k?'on':''}" data-mode="${k}" aria-selected="${S.mode===k}">${esc(l)}</button>`).join('')}</div>
   <div class="filterbar"><button class="btn small" id="fBtn">⚙︎ Filters${fs.length ? ' · ' + fs.length : ''}</button>
@@ -1012,7 +1055,7 @@ function movieHTML(c){
   return `<div class="deckpos" style="margin-top:4px"><span>Suggestion ${deckIdx + 1} of ${deck.length}${queue.length ? '+' : ''} · swipe for more</span><button class="btn small ghost" id="retry">🔀 Shuffle</button></div>
   <article class="movie" id="card" style="margin-top:6px" aria-label="${esc(d.ti)}">
    ${d.p ? `<div class="blur" style="background-image:url('${IMG}w185${esc(d.p)}')"></div>` : ''}
-   <div class="mtop"><div class="poster">${img(d.p,'w342',d.ti)}<button class="savebtn" data-act="save" aria-label="Save for later" title="Save for later (M)">🔖</button></div>
+   <div class="mtop"><div class="poster">${img(d.p,'w342',d.ti)}<button class="savebtn" data-act="save" aria-label="Add to watch list" title="Add to watch list (M)">📌</button></div>
     <div class="minfo"><h2>${esc(d.ti)}</h2><div class="meta">${metaHTML(d)}</div>
      ${d.tag ? `<div class="tagline">“${esc(d.tag)}”</div>` : ''}
      <div class="chips" style="gap:5px">${d.g.map(g => GENRES[g] ? `<span class="tag">${GENRES[g]}</span>` : '').join('')}</div>
@@ -1114,9 +1157,9 @@ function act(a){
     toast(`Won't suggest ${m.ti} again`, () => restore(sn));
   } else if (a === 'save') {
     const sn = snapshot();
-    S.saved[m.id] = {t:now(), ti:m.ti, y:m.y, p:m.p, g:m.g, l:m.l || ''};
+    persons.forEach(p => wlSet(m, p, true));
     removeCurrent(); save(); renderPick();
-    toast(`Saved ${m.ti} for later`, () => restore(sn));
+    toast(`📌 Added ${m.ti} to ${persons.length > 1 ? 'both watch lists' : nm(persons[0]) + "'s watch list"}`, () => restore(sn));
   } else if (a === 'seen') openSeen(c);
   else if (a === 'watch') chooseTonight(m, c.svcs, deckCtx.mode);
   else if (a === 'detail') openDetail(m.id);
@@ -1201,7 +1244,7 @@ async function doSearch(){
   drawSearch();
 }
 function badges(id){
-  return P.map(p => { const e = S.people[p][id]; return e ? `<span class="tag">${esc(nm(p))} ${ICON[e.s] || ''}</span>` : ''; }).join(' ');
+  return P.map(p => { const e = S.people[p][id]; return e ? `<span class="tag">${esc(nm(p))} ${ICON[e.s] || ''}</span>` : onWL(id, p) ? `<span class="tag">📌 ${esc(nm(p))}</span>` : ''; }).join(' ');
 }
 function drawSearch(){
   const box = $('#sres'); if (!box) return;
@@ -1242,7 +1285,7 @@ async function scoreMovie(d){
 /* stack: the movies opened before this one through "More like this", for the Back button */
 async function openDetail(id, from, stack){
   stack = stack || [];
-  const labels = {pop:'Most popular', saved:'Saved', search:'Results'};
+  const labels = {pop:'Most popular', saved:'Watch list', search:'Results'};
   const backFn = stack.length ? () => { const pv = stack[stack.length - 1]; openDetail(pv.id, pv.from, stack.slice(0, -1)); }
     : from === 'pop' ? () => openPopular(true) : from === 'saved' ? openSaved : from ? openSearch : null;
   const back = backFn ? `<button class="btn small ghost" id="dBack">‹ ${stack.length ? 'Back' : labels[from] || 'Back'}</button>` : '';
@@ -1252,7 +1295,6 @@ async function openDetail(id, from, stack){
   catch(e) { const sh = $('#sheet'); if (sh) sh.innerHTML = `<div class="grab"></div><p class="muted">${esc(errText(e))}</p><div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn" data-close>Close</button></div>`; $$('[data-close]').forEach(b => b.onclick = closeSheet); return; }
   if ($('#overlay').classList.contains('hidden')) return;
   const svcs = servicesOf(d);
-  const others = [...new Set((d.provs||[]).map(([pid,name]) => { const k = (PROV && PROV[pid]) || svcFor(name); return k && S.services[k] ? null : name; }).filter(Boolean))];
   const box = (cls, label, s, ok) => `<div class="fitbox ${cls}"><b>${ok ? fitPct(s) + '%' : '–'}</b>${esc(label)}</div>`;
   const okA = sc.profs.a.n >= 2, okB = sc.profs.b.n >= 2;
   const more = sc.more.filter(m => m.id !== d.id).slice(0, 12);
@@ -1261,6 +1303,10 @@ async function openDetail(id, from, stack){
       ${d.tag ? `<div class="tagline">“${esc(d.tag)}”</div>` : ''}
       <div class="chips" style="gap:5px">${d.g.map(g => GENRES[g] ? `<span class="tag">${GENRES[g]}</span>` : '').join('')}</div>
       ${d.rt ? `<div class="ends">⏱ Start now, done by ${endsAt(d.rt)}</div>` : ''}</div></div>
+    <div class="wbox"><div class="wh">📍 Where to watch</div>${whereHTML(d)}</div>
+    <div class="wbox"><div class="wh">📌 Add to a watch list</div>
+      <div class="wlbtns">${P.map(p => { const on = onWL(d.id, p); return `<button class="btn wlb ${on ? 'on' : ''}" data-wl="${p}" aria-pressed="${on}">${on ? '✓ On ' : '+ '}${esc(nm(p))}'s list</button>`; }).join('')}</div>
+      ${S.saved[d.id] ? `<label class="wby">Who told you about it? <input type="text" id="dBy" value="${esc(S.saved[d.id].by || '')}" placeholder="A friend's name, TikTok…" maxlength="40" autocomplete="off"></label>` : ''}</div>
     <div class="scores" data-did="${d.id}" style="margin-top:14px">${scoresHTML(d, omCached(d))}</div>
     <div id="dvid"></div>
     <p class="plot open" style="cursor:auto;margin-top:2px">${esc(d.ov || 'No plot summary available.')}</p>
@@ -1271,11 +1317,7 @@ async function openDetail(id, from, stack){
     <div class="fitgrid">${box('fa', nm('a'), sc.s.a, okA)}${box('fb', nm('b'), sc.s.b, okB)}${box('fboth', 'Both', sc.both, okA && okB)}</div>
     <div class="why">✨ ${esc(sc.why)}</div>
     ${!okA || !okB ? `<p class="small muted">Add a few more liked movies for ${esc([!okA && nm('a'), !okB && nm('b')].filter(Boolean).join(' and '))} to get a fit score.</p>` : ''}
-    <h4>Where to watch</h4>
-    ${svcs.length ? `<div class="streams">${svcChips(svcs)}</div>` : `<p class="small muted" style="margin:0">Not streaming on your services right now.</p>`}
-    ${others.length ? `<p class="small muted">${svcs.length ? 'Also on' : 'On other services'}: ${esc(others.slice(0,5).join(', '))}</p>` : ''}
     <button class="btn primary" style="width:100%;margin-top:14px;min-height:56px" id="dTonight">🍿 We'll watch this tonight</button>
-    <button class="btn" style="width:100%;margin-top:8px" id="dSave" aria-pressed="${!!S.saved[d.id]}">${S.saved[d.id] ? '🔖 Saved for later ✓' : '🔖 Save for later'}</button>
     <h4>Add to our lists</h4>
     ${P.map(p => { const cur = S.people[p][d.id] && S.people[p][d.id].s; return `<div class="whorow sr-row"><b>${esc(nm(p))}</b>${seenCtl(cur, `data-dp="${p}"`, {who:nm(p), no:cur === 'no'})}</div>`; }).join('')}
     <div class="quick"><button class="btn" id="dBothLove">👍👍 Both loved it</button><button class="btn" id="dBoth">👍 Both liked it</button></div>
@@ -1284,12 +1326,15 @@ async function openDetail(id, from, stack){
   const bind = sh => {
     const b = $('#dBack', sh); if (b) b.onclick = backFn;
     $('#dTonight', sh).onclick = () => chooseTonight(d, svcs, S.mode);
-    $('#dSave', sh).onclick = () => {
-      const on = !S.saved[d.id];
-      if (on) S.saved[d.id] = {t:now(), ti:d.ti, y:d.y, p:d.p, g:d.g, l:d.l || ''}; else delete S.saved[d.id];
-      save(); markStale(); redraw(); toast(on ? `Saved ${d.ti} for later` : `Removed ${d.ti} from Saved`);
-      if (S.tab === 'pick') renderPick();
-    };
+    $$('[data-wl]', sh).forEach(x => x.onclick = () => {
+      const p = x.dataset.wl, on = !onWL(d.id, p);
+      wlSet(d, p, on); save(); markStale(); redraw();
+      toast(on ? `📌 Added to ${nm(p)}'s watch list` : `Removed from ${nm(p)}'s watch list`);
+      if (S.tab === 'pick') renderPick(); else if (S.tab === 'lists') renderLists();
+      if (on && !S.saved[d.id].by) { const i = $('#dBy', sh); if (i) i.closest('.wbox').scrollIntoView({block:'nearest'}); }
+    });
+    const by = $('#dBy', sh);
+    if (by) by.oninput = () => { if (S.saved[d.id]) { S.saved[d.id].by = by.value.trim(); save(); } };
     $$('[data-dp]', sh).forEach(x => x.onclick = () => { const p = x.dataset.dp, cur = S.people[p][d.id] && S.people[p][d.id].s, next = nextSeen(cur, x.dataset.s); setStatus(p, d, next); save(); markStale(); redraw(); toast(next ? `Saved to ${nm(p)}'s list` : `Removed from ${nm(p)}'s list`); });
     $('#dBoth', sh).onclick = () => { P.forEach(p => setStatus(p, d, 'like')); save(); markStale(); redraw(); toast(`Saved to both lists`); };
     $('#dBothLove', sh).onclick = () => { P.forEach(p => setStatus(p, d, 'love')); save(); markStale(); redraw(); toast(`👍👍 Saved to both lists as loved`); };
@@ -1302,26 +1347,39 @@ async function openDetail(id, from, stack){
   fillScores(d);
 }
 
-/* saved for later: a shortlist to compare before choosing */
-function openSaved(){
-  const list = Object.entries(S.saved).map(([id, e]) => Object.assign({id:+id}, e)).sort((x,y) => y.t - x.t);
-  openSheet(`<div class="grab"></div><h2>🔖 Saved for later</h2><p class="small muted" style="margin:4px 0 12px">Movies you put aside while picking. Compare them here, then choose one.</p>
-    <div id="svres">${list.length ? list.map(m => `<div class="srow"><button class="th" data-sopen="${m.id}" aria-label="${esc(m.ti)}">${img(m.p,'w92',m.ti)}</button>
-      <button class="go" data-sopen="${m.id}"><div class="tt" style="font-weight:700;line-height:1.2">${esc(m.ti)}</div><div class="sub small muted" style="margin-top:3px">${esc(m.y||'')} ${badges(m.id)}</div><div class="px" id="sx${m.id}">${popExtra(m.id)}</div></button>
-      <button class="btn small ghost" data-sdel="${m.id}" aria-label="Remove ${esc(m.ti)}" title="Remove">✕</button></div>`).join('') : '<p class="muted">Nothing saved yet. Tap 🔖 on a suggestion\'s poster to keep it for later.</p>'}</div>
+/* the watch lists sheet: Mike's, Jen's, or everything, each with where to watch */
+const ago = t => { const d = Math.floor((now() - t) / 864e5); return d < 1 ? 'today' : d < 2 ? 'yesterday' : d < 14 ? d + ' days ago' : d < 60 ? Math.round(d / 7) + ' weeks ago' : Math.round(d / 30) + ' months ago'; };
+function openSaved(tab){
+  if (typeof tab === 'string') S.wlTab = tab;
+  const t = ['a', 'b', 'all'].includes(S.wlTab) ? S.wlTab : 'all';
+  const list = Object.entries(S.saved).map(([id, e]) => Object.assign({id:+id}, e)).filter(e => e.w && (t === 'all' || e.w[t]))
+    .sort((x,y) => Math.max(...Object.values(y.w)) - Math.max(...Object.values(x.w)));
+  const tabs = [['a', nm('a'), 'ma'], ['b', nm('b'), 'mb'], ['all', 'All', 'mboth']];
+  const who = e => P.filter(p => e.w[p]).map(p => nm(p)).join(' & ');
+  openSheet(`<div class="grab"></div><h2>📌 Watch lists</h2>
+    <p class="small muted" style="margin:4px 0 10px">Heard about a movie from a friend or on TikTok? Search for it with 🔍 and tap <b>+ ${esc(nm('a'))}'s list</b> or <b>+ ${esc(nm('b'))}'s list</b>.</p>
+    <div class="seg" role="tablist" aria-label="Whose watch list" style="margin-bottom:12px">${tabs.map(([k, l, c]) => `<button role="tab" class="${c} ${t === k ? 'on' : ''}" data-wt="${k}" aria-selected="${t === k}">${esc(l)} · ${wlCount(k === 'all' ? '' : k)}</button>`).join('')}</div>
+    <div id="svres">${list.length ? list.map(m => `<div class="srow wrow"><button class="th" data-sopen="${m.id}" aria-label="${esc(m.ti)}">${img(m.p,'w92',m.ti)}</button>
+      <button class="go" data-sopen="${m.id}"><div class="tt" style="font-weight:700;line-height:1.2">${esc(m.ti)} <span class="muted" style="font-weight:500">${esc(m.y||'')}</span></div>
+        <div class="sub small muted" style="margin-top:3px">${t === 'all' ? '📌 ' + esc(who(m)) + ' · ' : ''}added ${ago(Math.max(...Object.values(m.w)))}${m.by ? ' · 💬 from ' + esc(m.by) : ''}</div>
+        <div class="px wpx" id="sx${m.id}"><span class="small muted">Checking where to watch…</span></div></button>
+      <button class="btn small ghost" data-sdel="${m.id}" aria-label="Remove ${esc(m.ti)} from ${t === 'all' ? 'the watch lists' : esc(nm(t)) + "'s watch list"}" title="Remove">✕</button></div>`).join('')
+      : `<div class="card-s empty"><div class="big">📌</div><p class="muted">${t === 'all' ? 'Nothing on the watch lists yet.' : esc(nm(t)) + "'s watch list is empty."}</p><button class="btn primary" id="wlSearch">🔍 Search for a movie</button></div>`}</div>
     <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Close</button></div>`, sh => {
+    $$('[data-wt]', sh).forEach(b => b.onclick = () => { S.wlTab = b.dataset.wt; save(); openSaved(); });
+    const ws = $('#wlSearch', sh); if (ws) ws.onclick = openSearch;
     $$('[data-sopen]', sh).forEach(b => b.onclick = () => openDetail(+b.dataset.sopen, 'saved'));
     $$('[data-sdel]', sh).forEach(b => b.onclick = () => {
-      const id = b.dataset.sdel, e = S.saved[id]; delete S.saved[id]; save(); markStale();
-      if (S.tab === 'pick') renderPick();
-      openSaved(); toast(`Removed ${e ? e.ti : 'it'} from Saved`, () => { S.saved[id] = e; save(); openSaved(); if (S.tab === 'pick') renderPick(); });
+      const id = b.dataset.sdel, e = JSON.parse(JSON.stringify(S.saved[id] || null));
+      if (!e) return;
+      (t === 'all' ? P : [t]).forEach(p => wlSet({id:+id}, p, false));
+      save(); markStale();
+      if (S.tab === 'pick') renderPick(); else if (S.tab === 'lists') renderLists();
+      openSaved(); toast(`Removed ${e.ti}`, () => { S.saved[id] = e; save(); openSaved(); if (S.tab === 'pick') renderPick(); });
     });
     list.forEach(async m => {
-      try {
-        const d = await getDetails(m.id), sc = await scoreMovie(d);
-        popInfo[m.id] = {svcs:servicesOf(d), s:sc.s, both:sc.both, okA:sc.profs.a.n >= 2, okB:sc.profs.b.n >= 2};
-        const el = document.getElementById('sx' + m.id); if (el) el.innerHTML = popExtra(m.id);
-      } catch(e) {}
+      try { await loadProviders(); const d = await getDetails(m.id); const el = document.getElementById('sx' + m.id); if (el) el.innerHTML = whereHTML(d, true); }
+      catch(e) { const el = document.getElementById('sx' + m.id); if (el) el.innerHTML = `<span class="small muted">${esc(errText(e))}</span>`; }
     });
   });
 }
@@ -1592,10 +1650,11 @@ function renderMyList(){
   const cat = S.listCat;
   const counts = Object.fromEntries(CATS.map(([k]) => [k, entries(p,k,true).length]));
   const list = entries(p, cat, true).sort((x,y) => y.t - x.t);
-  box.innerHTML = `<div class="chips" style="margin:12px 0">${CATS.map(([k,l]) => `<button class="chip ${cat===k?'on':''}" data-cat="${k}">${l} · ${counts[k]}</button>`).join('')}</div>
+  box.innerHTML = `<div class="chips" style="margin:12px 0">${CATS.map(([k,l]) => `<button class="chip ${cat===k?'on':''}" data-cat="${k}">${l} · ${counts[k]}</button>`).join('')}<button class="chip" id="lWatch">📌 Watch list · ${wlCount(p)}</button></div>
    ${list.length ? list.map(e => rowHTML(p, e)).join('') : `<div class="card-s empty"><div class="big">🎞️</div><p class="muted">Nothing here yet. Use "Add movies" to search, or rate well-known movies.</p></div>`}
    ${S.history.length ? `<div class="hsec">Picked with Movie Night</div>${S.history.slice().reverse().slice(0,15).map(h => `<div class="mrow" style="padding:8px"><div class="th" style="width:40px;height:60px">${img(h.p,'w92',h.ti)}</div><div class="grow"><div class="tt">${esc(h.ti)}</div><div class="sub">${new Date(h.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${h.mode==='both' ? 'together' : 'for ' + esc(nm(h.mode))}${h.done ? '' : ' · ⏳ waiting for a rating'}</div></div></div>`).join('')}` : ''}`;
   $$('[data-cat]', box).forEach(b => b.onclick = () => { S.listCat = b.dataset.cat; save(); renderMyList(); });
+  $('#lWatch', box).onclick = () => openSaved(p);
   bindRate(box, renderMyList);
 }
 
@@ -1795,7 +1854,11 @@ function doImport(o, replace){
   }
   if (replace) S.saved = {};
   if (o.saved && typeof o.saved === 'object') for (const [id, e] of Object.entries(o.saved)) {
-    if (e && !S.saved[id]) S.saved[id] = {t:+e.t||now(), ti:String(e.ti||''), y:String(e.y||''), p:e.p||null, g:Array.isArray(e.g) ? e.g.map(Number) : [], l:String(e.l||'')};
+    if (!e) continue;
+    const w = {}; if (e.w && typeof e.w === 'object') P.forEach(p => { if (e.w[p]) w[p] = +e.w[p] || now(); }); else P.forEach(p => w[p] = +e.t || now());
+    if (!Object.keys(w).length) continue;
+    if (S.saved[id]) { const c = S.saved[id]; c.w = Object.assign({}, w, c.w || {}); if (!c.by && e.by) c.by = String(e.by).slice(0, 40); }
+    else S.saved[id] = {t:+e.t||now(), ti:String(e.ti||''), y:String(e.y||''), p:e.p||null, g:Array.isArray(e.g) ? e.g.map(Number) : [], l:String(e.l||''), w, by:String(e.by||'').slice(0, 40)};
   }
   if (o.omdb && (!S.omdb || replace)) S.omdb = String(o.omdb);
   if (replace && o.services) Object.assign(S.services, o.services);
@@ -1818,7 +1881,7 @@ function openHelp(){
    <p class="small muted" style="margin-top:0">Use your phone to find tonight's movie, then watch it on your TV.</p>
    <ol><li><b>Our movies:</b> each person marks movies they've watched: 👍👍 loved it, 👍 liked, 👎 didn't like, 👁️ seen or 🚫 not interested. Loved movies count extra when the app picks. Quick rate shows well-known movies to tap through fast (tap 👍 twice for 👍👍).</li>
    <li><b>Pick:</b> choose <i>For ${esc(nm('a'))}</i>, <i>For ${esc(nm('b'))}</i> or <i>Both of us</i>. In Both, movies that fit both tastes rank highest. Tap <b>Next</b> or swipe left to keep going, and swipe right to go back.</li>
-   <li><b>🔖 Save for later</b> (the bookmark on the poster) puts a movie aside while you keep looking. Tap <b>🔖</b> next to Popular to compare what you saved and choose one.</li>
+   <li><b>📌 Watch lists:</b> each of you has one. When a friend or TikTok says "you have to see this", tap 🔍, find the movie and tap <b>+ ${esc(nm('a'))}'s list</b> or <b>+ ${esc(nm('b'))}'s list</b>. You can note who told you about it. Tap <b>📌</b> next to Popular to see the lists, each with where to watch. The 📌 on a suggestion's poster adds it too. Once you mark a movie as seen, it comes off that person's list.</li>
    <li><b>We'll watch this</b> saves it as tonight's pick and shows which service has it and how to find it on your TV.</li>
    <li>After the movie, rate it on the Pick screen (👍👍, 👍 or 👎 for each of you). It goes into Our movies and improves the next picks.</li>
    <li><b>ℹ️ More</b> shows the whole story, the director and cast, the trailer, scores (TMDB and IMDb, and Rotten Tomatoes with a free OMDb key in Settings) and movies like it.</li>
@@ -1829,7 +1892,7 @@ function openHelp(){
    <table><tr><td>🍿 We'll watch</td><td>Tonight's pick: shows where to find it on your TV, then asks you to rate it.</td></tr>
    <tr><td>Next ›</td><td>The next suggestion (or swipe left). It won't come back tonight.</td></tr>
    <tr><td>‹ Back</td><td>Go back to the previous one (or swipe right).</td></tr>
-   <tr><td>🔖</td><td>Save for later, and move on to the next one.</td></tr>
+   <tr><td>📌</td><td>Add to the watch list, and move on to the next one.</td></tr>
    <tr><td>▶ Trailer</td><td>Watch the trailer.</td></tr>
    <tr><td>👁️ Seen it</td><td>Who has seen it and how they liked it. One tap for “Both loved it” or “Both liked it”.</td></tr>
    <tr><td>🚫 No thanks</td><td>Not interested: never suggest it again.</td></tr>
@@ -1841,7 +1904,7 @@ function openHelp(){
    <tr><td><kbd>B</kbd> <kbd>←</kbd></td><td>Back</td></tr>
    <tr><td><kbd>W</kbd> or <kbd>Enter</kbd></td><td>We'll watch this</td></tr>
    <tr><td><kbd>S</kbd></td><td>Seen it</td></tr>
-   <tr><td><kbd>M</kbd></td><td>Save for later</td></tr>
+   <tr><td><kbd>M</kbd></td><td>Add to watch list</td></tr>
    <tr><td><kbd>X</kbd></td><td>No thanks</td></tr>
    <tr><td><kbd>I</kbd></td><td>More about this movie</td></tr>
    <tr><td><kbd>F</kbd></td><td>Filters</td></tr>
