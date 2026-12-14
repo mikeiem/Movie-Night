@@ -40,6 +40,17 @@ Every movie shows **📍 Where to watch** at the top:
 
 Tap **📌** next to Popular, or **📌 Watch list** in Our movies, to see the lists: his, hers, or all of them. Each movie shows where to watch it. Once someone marks a movie as seen, it comes off their list.
 
+## Search by actor
+
+In 🔍 Search, tap **🎭 Actors** and type a name, like Tom Cruise or Jason Statham. Tap the person to see every movie they have been in, newest first. Each movie shows the part they played and where to watch it. Upcoming movies are marked 🔜.
+
+- Sort by **Newest**, **Popular** or **Best rated**.
+- **📺 On our services** shows only the ones you can stream now.
+- **🙈 Hide ones we've both seen** removes movies you have both already watched.
+- **🎤 As themselves** adds documentaries, award shows and cameos where they play themselves. These are hidden at first.
+
+You can also tap any name under **Top cast** in a movie. Tap a movie in the list to add it to a watch list.
+
 ## Sharing between two phones
 
 Your lists are saved on your device. In Settings you can export them as a file or a link, and import them on your partner's phone, so you both have the same lists.
@@ -78,6 +89,7 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 | `R` | Shuffle |
 | `U` | Undo the last action |
 | `/` | Search any movie |
+| `A` | Search by actor or actress |
 | `T` | Most popular (top 200) |
 | `P` / `L` / `,` | Pick / Our movies / Settings |
 | `?` | Help |

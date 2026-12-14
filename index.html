@@ -299,6 +299,24 @@ a.sc:active,button.sc:active{transform:scale(.97)}
 .cast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px;margin:0 0 14px}
 @media(min-width:700px){.movie .cast{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cm{display:flex;gap:8px;align-items:center;min-width:0}
+button.cm{text-align:left;width:100%;padding:4px;margin:-4px;border-radius:12px;color:var(--tx)}
+button.cm:active{background:rgba(255,255,255,.07)}
+button.cm .cn::after{content:' ›';color:var(--mu)}
+.lbl2 .lh{text-transform:none;letter-spacing:0;font-weight:500}
+.mrow .th.round{width:56px;height:56px;border-radius:50%}
+.mrow .th.round .ph,.phead .pi .ph{padding:0;font-size:16px}
+.phead{display:flex;gap:14px;align-items:center;margin:8px 0 10px}
+.phead .pi{width:84px;height:84px;border-radius:50%;overflow:hidden;flex:none;background:var(--s3)}
+.phead .pi img{width:100%;height:100%;object-fit:cover}
+.phead h2{margin:0 0 4px}
+.pbio{font-size:14px;color:#d2d2e2;line-height:1.4;margin:0 0 12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.pbio.open{display:block}
+.fsort{margin-bottom:10px}
+.fchips{margin-bottom:12px}
+.fchips .chip{min-height:38px;font-size:13.5px}
+.fchips .chip.on{color:var(--tx);border-color:var(--ac);background:color-mix(in srgb,var(--ac) 20%,var(--s2))}
+.fchips .chip[disabled]{opacity:.5}
+.frole{font-size:12.5px;color:#d2d2e2;margin-top:2px;overflow-wrap:anywhere}
 .cm .ci{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;background:var(--s3)}
 .cm .ci img{width:100%;height:100%;object-fit:cover}
 .cm .ci .ph{font-size:13px;padding:0}
@@ -584,7 +602,7 @@ function saveDet(){
     try { localStorage.setItem(DETK, JSON.stringify(DET)); } catch(e) { DET = {}; try{localStorage.removeItem(DETK);}catch(_){} }
   }, 400);
 }
-const DV = 3;
+const DV = 4;
 async function getDetails(id){
   const c = DET[id];
   if (c && c.d.v === DV && now() - c.t < 2*864e5) return c.d;
@@ -596,7 +614,7 @@ async function getDetails(id){
   const rd = ((m.release_dates && m.release_dates.results) || []).find(r => r.iso_3166_1 === 'US');
   if (rd) { const pick = rd.release_dates.find(x => x.certification && x.type===3) || rd.release_dates.find(x => x.certification); cert = pick ? pick.certification : ''; }
   const cr = m.credits || {}, crew = cr.crew || [];
-  const cast = (cr.cast || []).slice(0, 10).map(x => [x.name, x.character || '', x.profile_path || null]);
+  const cast = (cr.cast || []).slice(0, 10).map(x => [x.name, x.character || '', x.profile_path || null, x.id || 0]);
   const dir = [...new Set(crew.filter(x => x.job === 'Director').map(x => x.name))].slice(0, 2);
   const wri = [...new Set(crew.filter(x => x.job === 'Screenplay' || x.job === 'Writer').map(x => x.name))].slice(0, 3);
   const vids = ((m.videos && m.videos.results) || []).filter(v => v.site === 'YouTube' && v.key);
@@ -668,7 +686,116 @@ function crewHTML(d){
 function castHTML(d, n){
   const c = (d.cast || []).slice(0, n);
   if (!c.length) return '';
-  return `<div class="lbl2">Top cast</div><div class="cast">${c.map(([name, ch, pp]) => `<div class="cm"><div class="ci">${img(pp, 'w185', initials(name))}</div><div style="min-width:0"><div class="cn">${esc(name)}</div><div class="cr">${ch ? esc(ch) : '&nbsp;'}</div></div></div>`).join('')}</div>`;
+  const tap = c.some(x => x[3]);
+  return `<div class="lbl2">Top cast${tap ? ' <span class="lh">· tap a name to see all their movies</span>' : ''}</div><div class="cast">${c.map(([name, ch, pp, pid]) => {
+    const inner = `<div class="ci">${img(pp, 'w185', initials(name))}</div><div style="min-width:0"><div class="cn">${esc(name)}</div><div class="cr">${ch ? esc(ch) : '&nbsp;'}</div></div>`;
+    return pid ? `<button class="cm" data-person="${pid}" aria-label="All movies with ${esc(name)}">${inner}</button>` : `<div class="cm">${inner}</div>`;
+  }).join('')}</div>`;
+}
+/* ====== actor search: every movie someone was in, newest first, with where to watch ====== */
+const PERS = new Map();
+let curP = null;
+const SELF_RE = /\b(him|her|them)sel(f|ves)\b|^self\b|\(uncredited\)|archive footage/i;
+async function getPerson(pid){
+  const c = PERS.get(pid); if (c && now() - c.t < 36e5) return c;
+  const r = await api('/person/' + pid, {append_to_response:'movie_credits'});
+  const mc = r.movie_credits || {}, by = new Map(), today = new Date().toISOString().slice(0, 10);
+  let src = (mc.cast || []).map(m => Object.assign({}, m, {role:m.character || ''})), crewOnly = false;
+  if (!src.length) { src = (mc.crew || []).filter(m => /Director|Producer|Screenplay|Writer/.test(m.job || '')).map(m => Object.assign({}, m, {role:m.job})); crewOnly = true; }
+  src.filter(m => !m.adult).forEach(m => {
+    const e = by.get(m.id);
+    if (e) { if (m.role && !e.roles.includes(m.role)) e.roles.push(m.role); return; }
+    by.set(m.id, Object.assign(lite(m), {roles:m.role ? [m.role] : [], rd:m.release_date || ''}));
+  });
+  const list = [...by.values()].map(m => Object.assign(m, {self:!crewOnly && m.roles.length > 0 && m.roles.every(x => SELF_RE.test(x)), fut:!m.rd || m.rd > today}));
+  const out = {t:now(), pid, n:r.name || '', pp:r.profile_path || null, bio:r.biography || '', born:r.birthday || '', died:r.deathday || '', dep:r.known_for_department || '', crewOnly, list, ours:null};
+  PERS.set(pid, out);
+  return out;
+}
+/* which of their movies stream on your services: one discover call per page instead of one per movie */
+async function oursFor(P0){
+  if (P0.ours) return P0.ours;
+  await loadProviders();
+  const pids = enabledProviderIds(); if (!pids.length) return P0.ours = new Set();
+  const ids = new Set(), key = P0.crewOnly ? 'with_crew' : 'with_cast';
+  for (let pg = 1; pg <= 5; pg++) {
+    const r = await api('/discover/movie', {[key]:P0.pid, watch_region:'US', with_watch_providers:pids.join('|'), with_watch_monetization_types:'flatrate|free|ads', include_adult:'false', sort_by:'popularity.desc', page:pg});
+    (r.results || []).forEach(m => ids.add(m.id));
+    if (pg >= (r.total_pages || 1)) break;
+  }
+  return P0.ours = ids;
+}
+function filmList(P0){
+  const f = S.film || {}, seen = id => P.every(p => S.people[p][id] && SEENISH(S.people[p][id].s));
+  let l = P0.list.filter(m => (f.self || !m.self) && (!f.unseen || !seen(m.id)) && (!f.ours || (P0.ours && P0.ours.has(m.id))));
+  const srt = f.sort || 'new';
+  if (srt === 'new') l.sort((a, b) => (b.rd || '0') < (a.rd || '0') ? -1 : (b.rd || '0') > (a.rd || '0') ? 1 : 0);
+  else if (srt === 'pop') l.sort((a, b) => b.vc - a.vc || b.po - a.po);
+  else l.sort((a, b) => (b.vc >= 50 ? b.va : b.va / 3) - (a.vc >= 50 ? a.va : a.va / 3));
+  return l;
+}
+async function openPerson(pid, back){
+  if (curP && curP.pid !== pid) S.film = Object.assign({}, S.film, {ours:false});
+  curP = {pid, back, scroll:0};
+  const backBtn = back ? `<button class="btn small ghost" id="pBack">‹ Back</button>` : '';
+  openSheet(`<div class="grab"></div>${backBtn}<p style="text-align:center;margin:40px 0"><span class="spinner"></span></p>`, sh => { const b = $('#pBack', sh); if (b) b.onclick = back; });
+  let P0;
+  try { P0 = await getPerson(pid); }
+  catch(e) { const sh = $('#sheet'); if (sh && curP && curP.pid === pid) { sh.innerHTML = `<div class="grab"></div>${backBtn}<p class="muted">${esc(errText(e))}</p><div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn" data-close>Close</button></div>`; const b = $('#pBack', sh); if (b) b.onclick = back; $$('[data-close]', sh).forEach(b => b.onclick = closeSheet); } return; }
+  if ($('#overlay').classList.contains('hidden') || !curP || curP.pid !== pid) return;
+  drawPerson(P0, back, 0);
+}
+function drawPerson(P0, back, scroll){
+  S.film = Object.assign({sort:'new', self:false, unseen:false, ours:false}, S.film);
+  const f = S.film, list = filmList(P0), nSelf = P0.list.filter(m => m.self).length;
+  const hasSvc = SERVICES.some(x => S.services[x.k]);
+  const age = P0.born ? Math.floor(((P0.died ? new Date(P0.died) : new Date()) - new Date(P0.born)) / 3156e7) : 0;
+  const life = P0.born ? (P0.died ? `${P0.born.slice(0, 4)}–${P0.died.slice(0, 4)}` : `Age ${age}`) : '';
+  const what = P0.crewOnly ? 'movies they made' : 'movies';
+  const sh = $('#sheet');
+  sh.innerHTML = `<div class="grab"></div>${back ? `<button class="btn small ghost" id="pBack">‹ Back</button>` : ''}
+    <div class="phead"><div class="pi">${img(P0.pp, 'w185', initials(P0.n))}</div><div style="min-width:0"><h2>${esc(P0.n)}</h2>
+      <div class="small muted">${[P0.dep && P0.dep !== 'Acting' ? P0.dep : '', life, P0.list.length + ' ' + what].filter(Boolean).map(esc).join(' · ')}</div></div></div>
+    ${P0.bio ? `<p class="pbio" id="pBio" title="Tap to read more">${esc(P0.bio)}</p>` : ''}
+    <div class="seg fsort" role="tablist" aria-label="Sort movies">${[['new', 'Newest'], ['pop', 'Popular'], ['top', 'Best rated']].map(([k, l]) => `<button role="tab" data-fsort="${k}" class="${f.sort === k ? 'on' : ''}" aria-selected="${f.sort === k}">${l}</button>`).join('')}</div>
+    <div class="chips fchips">
+      <button class="chip ${f.ours ? 'on' : ''}" data-ff="ours" aria-pressed="${!!f.ours}" ${hasSvc ? '' : 'disabled title="Pick your streaming services in Settings first"'}>📺 On our services</button>
+      <button class="chip ${f.unseen ? 'on' : ''}" data-ff="unseen" aria-pressed="${!!f.unseen}">🙈 Hide ones we've both seen</button>
+      ${nSelf ? `<button class="chip ${f.self ? 'on' : ''}" data-ff="self" aria-pressed="${!!f.self}" title="Documentaries, award shows and cameos where they play themselves">🎤 As themselves · ${nSelf}</button>` : ''}
+    </div>
+    <div id="flist">${f.ours && !P0.ours ? `<p style="text-align:center"><span class="spinner"></span></p>` : list.length ? `<p class="small muted" style="margin:0 0 8px">${list.length} ${list.length === 1 ? 'movie' : 'movies'}${f.ours ? ' streaming on your services' : ''}. Tap one for the details and to add it to a watch list.</p>` + list.map(m => `<div class="srow wrow"><button class="th" data-fopen="${m.id}" aria-label="${esc(m.ti)}">${img(m.p, 'w92', m.ti)}</button>
+      <button class="go" data-fopen="${m.id}"><div class="tt" style="font-weight:700;line-height:1.2">${esc(m.ti)} <span class="muted" style="font-weight:500">${m.fut ? (m.rd ? '🔜 ' + esc(m.rd.slice(0, 4)) : '🔜 Coming') : esc(m.y || '')}</span></div>
+        ${m.roles.length ? `<div class="frole">${P0.crewOnly ? '' : 'as '}${esc(m.roles.join(' / '))}</div>` : ''}
+        <div class="sub small muted" style="margin-top:2px">${m.va && m.vc >= 10 ? '★ ' + m.va.toFixed(1) + ' ' : ''}${badges(m.id)}</div>
+        <div class="px wpx" data-fx="${m.id}">${m.fut ? '<span class="small muted">Not out yet</span>' : '<span class="small muted">…</span>'}</div></button></div>`).join('')
+      : `<div class="card-s empty"><div class="big">🎬</div><p class="muted">${f.ours ? `None of ${esc(P0.n)}'s movies are streaming on your services right now. Turn off “On our services” to see them all, with where to rent them.` : 'No movies match. Try turning off a filter.'}</p></div>`}</div>
+    <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Close</button></div>`;
+  sh.scrollTop = scroll || 0;
+  const b = $('#pBack', sh); if (b) b.onclick = back;
+  $$('[data-close]', sh).forEach(x => x.onclick = closeSheet);
+  const bio = $('#pBio', sh); if (bio) bio.onclick = () => bio.classList.toggle('open');
+  const redo = () => drawPerson(P0, back, sh.scrollTop);
+  $$('[data-fsort]', sh).forEach(x => x.onclick = () => { S.film.sort = x.dataset.fsort; save(); redo(); });
+  $$('[data-ff]', sh).forEach(x => x.onclick = async () => {
+    const k = x.dataset.ff; S.film[k] = !S.film[k]; save(); redo();
+    if (k === 'ours' && S.film.ours && !P0.ours) {
+      try { await oursFor(P0); } catch(e) { S.film.ours = false; toast(errText(e)); }
+      if (curP && curP.pid === P0.pid && !$('#overlay').classList.contains('hidden')) drawPerson(P0, back, $('#sheet').scrollTop);
+    }
+  });
+  $$('[data-fopen]', sh).forEach(x => x.onclick = () => { curP = {pid:P0.pid, back, scroll:sh.scrollTop, n:P0.n}; openDetail(+x.dataset.fopen, 'person'); });
+  /* where to watch, loaded only for the rows you scroll to, a few at a time */
+  const q = [], busy = {n:0};
+  const pump = () => {
+    while (busy.n < 3 && q.length) {
+      const el = q.shift(), id = +el.dataset.fx; busy.n++;
+      loadProviders().then(() => getDetails(id)).then(d => { if (el.isConnected) el.innerHTML = whereHTML(d, true); })
+        .catch(e => { if (el.isConnected) el.innerHTML = `<span class="small muted">${esc(errText(e))}</span>`; })
+        .finally(() => { busy.n--; pump(); });
+    }
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); q.push(e.target); pump(); } }), {root:sh, rootMargin:'200px'});
+  $$('[data-fx]', sh).forEach(el => { if (!list.find(m => m.id === +el.dataset.fx).fut) io.observe(el); });
 }
 /* ====== watch lists: one per person, for movies friends or TikTok told you to see ====== */
 const onWL = (id, p) => !!(S.saved[id] && S.saved[id].w && S.saved[id].w[p]);
@@ -1076,7 +1203,8 @@ function movieHTML(c){
 }
 function bindPick(){
   const el = $('#scr-pick');
-  $('#pSearch', el).onclick = openSearch;
+  $('#pSearch', el).onclick = () => openSearch();
+  $$('[data-person]', el).forEach(b => b.onclick = () => openPerson(+b.dataset.person, null));
   $('#pPop', el).onclick = () => openPopular();
   const sv = $('#pSaved', el); if (sv) sv.onclick = openSaved;
   bindTrailer(el);
@@ -1221,25 +1349,40 @@ function showWhere(h, undo){
   }, () => { if (S.tab === 'pick') { renderPick(); scrollTo(0,0); } });
 }
 
-/* search any movie from the Pick screen */
-let sq = '', sRes = null, sErr = null, sT = 0, sTok = 0;
-function openSearch(){
+/* search any movie, or any actor or actress, from the Pick screen */
+let sq = '', sRes = null, sErr = null, sT = 0, sTok = 0, sMode = 'movie';
+const SPH = {movie:['Movie title…', 'Movie title'], person:['Name, like Tom Cruise…', 'Actor or actress name']};
+function openSearch(mode){
   if (!S.key) { toast(errText(new AppErr('nokey'))); return; }
-  openSheet(`<div class="grab"></div><h2>Search any movie</h2>
-    <input type="search" id="sq" placeholder="Movie title…" value="${esc(sq)}" autocomplete="off" enterkeyhint="search" aria-label="Movie title">
+  if (mode === 'movie' || mode === 'person') { if (mode !== sMode) { sMode = mode; sRes = null; } }
+  openSheet(`<div class="grab"></div><h2>Search</h2>
+    <div class="seg" role="tablist" aria-label="Search for" style="margin-bottom:10px">${[['movie', '🎬 Movies'], ['person', '🎭 Actors']].map(([k, l]) => `<button role="tab" data-sm="${k}" class="${sMode === k ? 'on' : ''}" aria-selected="${sMode === k}">${l}</button>`).join('')}</div>
+    <input type="search" id="sq" placeholder="${SPH[sMode][0]}" value="${esc(sq)}" autocomplete="off" enterkeyhint="search" aria-label="${SPH[sMode][1]}">
     <div id="sres" style="margin-top:12px"></div>`, sh => {
     const i = $('#sq', sh);
     i.oninput = () => { sq = i.value; clearTimeout(sT); sT = setTimeout(doSearch, 300); };
     i.onkeydown = e => { if (e.key === 'Enter') { clearTimeout(sT); doSearch(); i.blur(); } };
+    $$('[data-sm]', sh).forEach(b => b.onclick = () => {
+      if (sMode === b.dataset.sm) return;
+      sMode = b.dataset.sm;
+      $$('[data-sm]', sh).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+      i.placeholder = SPH[sMode][0]; i.setAttribute('aria-label', SPH[sMode][1]);
+      clearTimeout(sT); doSearch(); i.focus();
+    });
     setTimeout(() => i.focus(), 60);
-    drawSearch();
+    if (sq.trim() && !sRes && !sErr) doSearch(); else drawSearch();
   });
 }
 async function doSearch(){
-  const q = sq.trim(), t = ++sTok; sErr = null; sRes = null;
+  const q = sq.trim(), t = ++sTok, mode = sMode; sErr = null; sRes = null;
   if (!q) { drawSearch(); return; }
   drawSearch();
-  try { const r = await api('/search/movie', {query:q, include_adult:'false'}); if (t !== sTok) return; sRes = (r.results||[]).slice(0, 20).map(lite); }
+  try {
+    if (mode === 'person') {
+      const r = await api('/search/person', {query:q, include_adult:'false'}); if (t !== sTok) return;
+      sRes = (r.results||[]).filter(x => !x.adult).slice(0, 20).map(x => ({pid:x.id, n:x.name || '', pp:x.profile_path || null, dep:x.known_for_department || '', kf:(x.known_for || []).map(k => k.title || k.name).filter(Boolean).slice(0, 3)}));
+    } else { const r = await api('/search/movie', {query:q, include_adult:'false'}); if (t !== sTok) return; sRes = (r.results||[]).slice(0, 20).map(lite); }
+  }
   catch(e) { if (t !== sTok) return; sErr = e; }
   drawSearch();
 }
@@ -1248,10 +1391,16 @@ function badges(id){
 }
 function drawSearch(){
   const box = $('#sres'); if (!box) return;
-  if (!sq.trim()) { box.innerHTML = `<p class="small muted">Look up any movie to see where it streams and how well it fits each of you.</p>`; return; }
+  const ppl = sMode === 'person';
+  if (!sq.trim()) { box.innerHTML = ppl ? `<p class="small muted">Type an actor's or actress's name to see every movie they've been in, newest first, with where to watch each one.</p>` : `<p class="small muted">Look up any movie to see where it streams and how well it fits each of you. Looking for everything with one actor? Tap 🎭 Actors.</p>`; return; }
   if (sErr) { box.innerHTML = `<p class="muted">${esc(errText(sErr))}</p>`; return; }
   if (!sRes) { box.innerHTML = `<p style="text-align:center"><span class="spinner"></span></p>`; return; }
-  if (!sRes.length) { box.innerHTML = `<p class="muted">No movies found.</p>`; return; }
+  if (!sRes.length) { box.innerHTML = `<p class="muted">${ppl ? 'Nobody found with that name. Check the spelling, or try just the last name.' : 'No movies found.'}</p>`; return; }
+  if (ppl) {
+    box.innerHTML = sRes.map(x => `<button class="mrow" data-sp="${x.pid}" style="width:100%;text-align:left"><div class="th round">${img(x.pp, 'w185', initials(x.n))}</div><div class="grow"><div class="tt">${esc(x.n)}</div><div class="sub">${x.dep && x.dep !== 'Acting' ? esc(x.dep) + (x.kf.length ? ' · ' : '') : ''}${x.kf.length ? 'Known for ' + esc(x.kf.join(', ')) : ''}</div></div><span class="muted">›</span></button>`).join('');
+    $$('[data-sp]', box).forEach(b => b.onclick = () => openPerson(+b.dataset.sp, () => openSearch()));
+    return;
+  }
   box.innerHTML = sRes.map(m => `<button class="mrow" data-open="${m.id}" style="width:100%;text-align:left"><div class="th">${img(m.p,'w92',m.ti)}</div><div class="grow"><div class="tt">${esc(m.ti)}</div><div class="sub">${esc(m.y||'')} ${badges(m.id)}</div></div><span class="muted">›</span></button>`).join('');
   $$('[data-open]', box).forEach(b => b.onclick = () => openDetail(+b.dataset.open, 'search'));
 }
@@ -1285,9 +1434,12 @@ async function scoreMovie(d){
 /* stack: the movies opened before this one through "More like this", for the Back button */
 async function openDetail(id, from, stack){
   stack = stack || [];
-  const labels = {pop:'Most popular', saved:'Watch list', search:'Results'};
+  const labels = {pop:'Most popular', saved:'Watch list', search:'Results', person:curP && curP.n ? curP.n : 'Back'};
+  const pBack = curP;
   const backFn = stack.length ? () => { const pv = stack[stack.length - 1]; openDetail(pv.id, pv.from, stack.slice(0, -1)); }
-    : from === 'pop' ? () => openPopular(true) : from === 'saved' ? openSaved : from ? openSearch : null;
+    : from === 'pop' ? () => openPopular(true) : from === 'saved' ? openSaved
+    : from === 'person' && pBack ? () => { const P0 = PERS.get(pBack.pid); if (P0) { curP = pBack; openSheet('', () => drawPerson(P0, pBack.back, pBack.scroll)); } else openPerson(pBack.pid, pBack.back); }
+    : from ? () => openSearch() : null;
   const back = backFn ? `<button class="btn small ghost" id="dBack">‹ ${stack.length ? 'Back' : labels[from] || 'Back'}</button>` : '';
   openSheet(`<div class="grab"></div>${back}<p style="text-align:center;margin:40px 0"><span class="spinner"></span></p>`, sh => { const b = $('#dBack', sh); if (b) b.onclick = backFn; });
   let d, sc;
@@ -1339,6 +1491,7 @@ async function openDetail(id, from, stack){
     $('#dBoth', sh).onclick = () => { P.forEach(p => setStatus(p, d, 'like')); save(); markStale(); redraw(); toast(`Saved to both lists`); };
     $('#dBothLove', sh).onclick = () => { P.forEach(p => setStatus(p, d, 'love')); save(); markStale(); redraw(); toast(`👍👍 Saved to both lists as loved`); };
     $$('[data-more]', sh).forEach(x => x.onclick = () => openDetail(+x.dataset.more, from, stack.concat({id:d.id, from})));
+    $$('[data-person]', sh).forEach(x => x.onclick = () => openPerson(+x.dataset.person, () => { curP = pBack; openDetail(d.id, from, stack); }));
     bindTrailer(sh);
     $$('[data-close]', sh).forEach(x => x.onclick = closeSheet);
   };
@@ -1367,7 +1520,7 @@ function openSaved(tab){
       : `<div class="card-s empty"><div class="big">📌</div><p class="muted">${t === 'all' ? 'Nothing on the watch lists yet.' : esc(nm(t)) + "'s watch list is empty."}</p><button class="btn primary" id="wlSearch">🔍 Search for a movie</button></div>`}</div>
     <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn ghost" data-close>Close</button></div>`, sh => {
     $$('[data-wt]', sh).forEach(b => b.onclick = () => { S.wlTab = b.dataset.wt; save(); openSaved(); });
-    const ws = $('#wlSearch', sh); if (ws) ws.onclick = openSearch;
+    const ws = $('#wlSearch', sh); if (ws) ws.onclick = () => openSearch();
     $$('[data-sopen]', sh).forEach(b => b.onclick = () => openDetail(+b.dataset.sopen, 'saved'));
     $$('[data-sdel]', sh).forEach(b => b.onclick = () => {
       const id = b.dataset.sdel, e = JSON.parse(JSON.stringify(S.saved[id] || null));
@@ -1887,6 +2040,7 @@ function openHelp(){
    <li><b>ℹ️ More</b> shows the whole story, the director and cast, the trailer, scores (TMDB and IMDb, and Rotten Tomatoes with a free OMDb key in Settings) and movies like it.</li>
    <li><b>🔥 Popular</b> shows the 200 most popular movies right now: on all your services, on just one (tap Netflix, Prime Video and so on), or on every service. Scroll the list and tap one to see how well it fits and where to watch it.</li>
    <li><b>🔍 Search</b> any movie to see where it streams and how well it fits each of you, then add it to a list or choose it for tonight.</li>
+   <li><b>🎭 Actors</b>: in 🔍 Search, tap <b>🎭 Actors</b> and type a name, like Tom Cruise or Jason Statham, to see every movie they have been in, newest first, with where to watch each one. You can sort by popular or best rated, show only movies on your services, and hide ones you have both seen. You can also tap any name under <b>Top cast</b> in a movie.</li>
    <li><b>Settings:</b> rename the two people, turn services on or off, and share your lists with the other phone.</li></ol>
    <h4>Buttons on a suggestion</h4>
    <table><tr><td>🍿 We'll watch</td><td>Tonight's pick: shows where to find it on your TV, then asks you to rate it.</td></tr>
@@ -1896,7 +2050,7 @@ function openHelp(){
    <tr><td>▶ Trailer</td><td>Watch the trailer.</td></tr>
    <tr><td>👁️ Seen it</td><td>Who has seen it and how they liked it. One tap for “Both loved it” or “Both liked it”.</td></tr>
    <tr><td>🚫 No thanks</td><td>Not interested: never suggest it again.</td></tr>
-   <tr><td>ℹ️ More</td><td>Full story, cast, trailer, scores, fit for each of you, and movies like it.</td></tr>
+   <tr><td>ℹ️ More</td><td>Full story, cast (tap a name for all their movies), trailer, scores, fit for each of you, and movies like it.</td></tr>
    <tr><td>🔀 Shuffle</td><td>A fresh batch of suggestions.</td></tr></table>
    <h4>Keyboard (desktop)</h4>
    <table><tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>For ${esc(nm('a'))} / for ${esc(nm('b'))} / both</td></tr>
@@ -1911,6 +2065,7 @@ function openHelp(){
    <tr><td><kbd>R</kbd></td><td>Shuffle</td></tr>
    <tr><td><kbd>U</kbd></td><td>Undo the last action</td></tr>
    <tr><td><kbd>/</kbd></td><td>Search any movie</td></tr>
+   <tr><td><kbd>A</kbd></td><td>Search by actor or actress</td></tr>
    <tr><td><kbd>T</kbd></td><td>Most popular (top 200)</td></tr>
    <tr><td><kbd>P</kbd> <kbd>L</kbd> <kbd>,</kbd></td><td>Pick / Our movies / Settings</td></tr>
    <tr><td><kbd>?</kbd></td><td>This help</td></tr>
@@ -1923,7 +2078,7 @@ function openHelp(){
    <div class="sheetfoot" style="grid-template-columns:1fr"><button class="btn primary" data-close>Got it</button></div>`);
 }
 $('#helpBtn').onclick = openHelp;
-$('#searchBtn').onclick = openSearch;
+$('#searchBtn').onclick = () => openSearch();
 
 /* ====== keyboard ====== */
 document.addEventListener('keydown', e => {
@@ -1940,6 +2095,7 @@ document.addEventListener('keydown', e => {
   if (k === 'l') return setTab('lists');
   if (k === ',') return setTab('settings');
   if (k === '/') { e.preventDefault(); openSearch(); return; }
+  if (k === 'a') { e.preventDefault(); openSearch('person'); return; }
   if (k === 't') { e.preventDefault(); openPopular(); return; }
   if (S.tab !== 'pick') return;
   if (k === '1') return setMode('a');
